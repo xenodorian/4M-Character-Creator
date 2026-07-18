@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>4M Character Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Josefin+Sans:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1410;
+  --paper: #f5f0e8;
+  --paper2: #ede7d5;
+  --paper3: #e3dcc8;
+  --rust: #8b3a1a;
+  --rust-dim: #c4714a;
+  --rust-pale: rgba(139,58,26,0.1);
+  --teal: #1a5c5c;
+  --teal-dim: #2a8a8a;
+  --teal-pale: rgba(26,92,92,0.1);
+  --gold: #a07820;
+  --gold-pale: rgba(160,120,32,0.15);
+  --green: #2d6a2d;
+  --red: #8b1a1a;
+  --border: #c8b898;
+  --border-dark: #a09070;
+  --shadow: rgba(26,20,16,0.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IM Fell English',Georgia,serif;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* ── HEADER ── */
+.header{
+  background:var(--ink);
+  color:var(--paper);
+  text-align:center;
+  padding:2rem 1rem 1.6rem;
+  position:relative;
+  overflow:hidden;
+}
+.header::before{
+  content:'';
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(245,240,232,0.03) 28px,rgba(245,240,232,0.03) 29px);
+  pointer-events:none;
+}
+.header-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2.2rem,7vw,3.8rem);
+  font-weight:700;
+  letter-spacing:0.25em;
+  color:var(--paper);
+  text-shadow:0 2px 12px rgba(160,120,32,0.5);
+  position:relative;
+}
+.header-title span{color:#d4a846}
+.header-sub{
+  font-family:'Josefin Sans',sans-serif;
+  font-size:clamp(0.55rem,2vw,0.72rem);
+  letter-spacing:0.35em;
+  text-transform:uppercase;
+  color:#9a9080;
+  margin-top:0.4rem;
+  position:relative;
+}
+.header-rule{
+  width:160px;height:1px;
+  background:linear-gradient(90deg,transparent,#d4a846,transparent);
+  margin:0.8rem auto 0;
+}
+
+/* ── LAYOUT ── */
+.app{max-width:860px;margin:0 auto;padding:0 1rem 4rem}
+
+/* ── STEPS NAV ── */
+.steps{
+  display:flex;
+  gap:0;
+  margin:1.6rem 0 0;
+  border:1px solid var(--border-dark);
+  border-radius:2px;
+  overflow:hidden;
+  flex-wrap:wrap;
+}
+.step-btn{
+  flex:1;
+  min-width:0;
+  padding:0.55rem 0.3rem;
+  background:var(--paper2);
+  border:none;
+  border-right:1px solid var(--border);
+  cursor:pointer;
+  font-family:'Josefin Sans',sans-serif;
+  font-size:clamp(0.5rem,1.6vw,0.68rem);
+  font-weight:600;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  color:#7a6a50;
+  transition:all 0.18s;
+  display:flex;flex-direction:column;align-items:center;gap:0.15rem;
+  line-height:1.2;
+  text-align:center;
+}
+.step-btn:last-child{border-right:none}
+.step-btn .sn{font-size:0.55rem;color:#aaa;font-weight:300}
+.step-btn:hover{background:var(--paper3);color:var(--ink)}
+.step-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.step-btn.done{color:var(--teal)}
+
+/* ── PANELS ── */
+.panel{display:none;padding-top:1.8rem;animation:fadeIn 0.2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── SECTION TITLE ── */
+.stitle{
+  font-family:'Playfair Display',serif;
+  font-size:1.35rem;
+  font-weight:700;
+  color:var(--rust);
+  border-bottom:2px solid var(--rust);
+  padding-bottom:0.35rem;
+  margin-bottom:0.4rem;
+  display:flex;align-items:baseline;gap:0.6rem;
+}
+.stitle-num{
+  font-family:'Josefin Sans',sans-serif;
+  font-size:0.65rem;font-weight:700;
+  color:var(--rust-dim);letter-spacing:0.1em;
+  background:var(--rust-pale);
+  padding:0.1rem 0.4rem;border-radius:2px;
+}
+.sdesc{
+  font-size:0.95rem;font-style:italic;
+  color:#6a5a40;margin-bottom:1.4rem;line-height:1.5;
+}
+
+/* ── FORM ── */
+label{
+  font-family:'Josefin Sans',sans-serif;
+  font-size:0.7rem;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:#7a6040;display:block;margin-bottom:0.3rem;
+}
+input[type=text],textarea,select{
+  width:100%;
+  background:white;
+  border:1px solid var(--border-dark);
+  border-radius:2px;
+  color:var(--ink);
+  font-family:'IM Fell English',serif;
+  font-size:1rem;
+  padding:0.55rem 0.7rem;
+  outline:none;
+  transition:border-color 0.15s,box-shadow 0.15s;
+  appearance:none;
+}
+input[type=text]:focus,textarea:focus,select:focus{
+  border-color:var(--teal);
+  box-shadow:0 0 0 2px rgba(26,92,92,0.15);
+}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%237a6040' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0.8rem center;padding-right:2rem;cursor:pointer;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field{margin-bottom:1rem}
+@media(max-width:540px){.grid2{grid-template-columns:1fr}}
+
+/* ── CARDS (origins, backgrounds) ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0.75rem;margin-bottom:1.2rem}
+.card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:0.9rem 1rem;
+  cursor:pointer;
+  transition:all 0.15s;
+  position:relative;
+}
+.card:hover{border-color:var(--rust-dim);background:#fffaf5}
+.card.selected{border-color:var(--rust);border-width:2px;background:#fff8f5;box-shadow:0 2px 12px var(--shadow)}
+.card.selected::before{
+  content:'✓';position:absolute;top:0.5rem;right:0.6rem;
+  font-family:'Josefin Sans',sans-serif;font-size:0.8rem;font-weight:700;
+  color:var(--rust);
+}
+.card.locked{opacity:0.45;cursor:not-allowed;border-color:#ccc}
+.card.locked:hover{border-color:#ccc;background:white}
+.card-name{
+  font-family:'Josefin Sans',sans-serif;font-size:0.85rem;font-weight:700;
+  letter-spacing:0.05em;text-transform:uppercase;color:var(--ink);margin-bottom:0.3rem;
+}
+.card-desc{font-size:0.88rem;color:#5a4a30;line-height:1.45}
+.card-bonus{font-size:0.82rem;color:var(--teal);margin-top:0.4rem;font-style:italic}
+.card-tags{display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.5rem}
+.tag{
+  font-family:'Josefin Sans',sans-serif;font-size:0.6rem;font-weight:600;
+  letter-spacing:0.05em;padding:0.1rem 0.45rem;border-radius:2px;
+}
+.tag-r{background:rgba(45,106,45,0.12);color:var(--green);border:1px solid rgba(45,106,45,0.3)}
+.tag-v{background:rgba(139,26,26,0.1);color:var(--red);border:1px solid rgba(139,26,26,0.25)}
+.tag-b{background:var(--gold-pale);color:var(--gold);border:1px solid rgba(160,120,32,0.3)}
+.card-capstone{
+  font-size:0.78rem;color:#7a6040;border-top:1px solid var(--border);
+  margin-top:0.6rem;padding-top:0.5rem;line-height:1.4;
+}
+.card-capstone strong{
+  font-family:'Josefin Sans',sans-serif;font-size:0.58rem;
+  font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#aaa;
+  display:block;margin-bottom:0.2rem;
+}
+.lock-msg{font-size:0.75rem;color:var(--red);margin-top:0.35rem;font-style:italic}
+
+/* ── BG EXPAND ── */
+.bg-detail{
+  display:none;margin-top:0.7rem;padding-top:0.7rem;
+  border-top:1px solid var(--border);font-size:0.85rem;line-height:1.5;
+}
+.card.selected .bg-detail{display:block}
+.card.selected{grid-column:1/-1}
+.bg-flavor{
+  font-style:italic;color:#6b5a45;background:#faf6ec;
+  border-left:3px solid var(--gold,#c9a24b);border-radius:2px;
+  padding:0.6rem 0.8rem;margin-bottom:0.75rem;
+}
+.bg-flavor p{margin:0 0 0.6rem 0}
+.bg-flavor p:last-child{margin-bottom:0}
+.dl{font-family:'Josefin Sans',sans-serif;font-size:0.6rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:0.2rem;margin-top:0.5rem}
+.boon-item{color:var(--teal);padding:0.15rem 0;border-bottom:1px solid #eee}
+.bane-item{color:var(--red);padding:0.15rem 0;border-bottom:1px solid #eee}
+
+/* ── STAT ALLOCATOR ── */
+.stat-box{
+  background:white;border:1px solid var(--border-dark);
+  border-radius:3px;overflow:hidden;margin-bottom:1rem;
+}
+.pts-bar{
+  background:var(--ink);color:var(--paper);
+  font-family:'Josefin Sans',sans-serif;
+  font-size:0.8rem;font-weight:600;letter-spacing:0.1em;
+  text-align:center;padding:0.6rem;
+}
+.pts-bar .pts-num{font-size:1.5rem;font-weight:700;color:#d4a846;margin:0 0.3rem}
+.pts-bar.spent{background:var(--teal)}
+.pts-bar.over{background:var(--red)}
+.stat-row{
+  display:grid;
+  grid-template-columns:1fr auto auto auto;
+  align-items:center;gap:0.5rem;
+  padding:0.75rem 1rem;
+  border-bottom:1px solid var(--border);
+}
+.stat-btn-group{
+  display:flex;align-items:center;gap:0.35rem;
+  flex-shrink:0;
+}
+.stat-row:last-child{border-bottom:none}
+@media(max-width:400px){
+  .stat-val{font-size:1.4rem}
+  .stat-extra{display:none}
+  .stat-row{grid-template-columns:1fr auto auto;gap:0.35rem;padding:0.65rem 0.75rem}
+}
+.stat-label-wrap{min-width:0}
+.stat-label{
+  font-family:'Josefin Sans',sans-serif;font-size:0.78rem;
+  font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);
+}
+.stat-hint{font-size:0.75rem;color:#8a7050;font-style:italic;margin-top:0.1rem}
+.stat-val{
+  font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;
+  color:var(--ink);min-width:2rem;text-align:center;
+}
+.stat-bonus-disp{
+  font-family:'Josefin Sans',sans-serif;font-size:0.8rem;font-weight:600;
+  min-width:2.8rem;text-align:center;
+}
+.stat-extra{
+  font-family:'Josefin Sans',sans-serif;font-size:0.68rem;
+  color:#8a7050;min-width:3rem;text-align:right;
+}
+/* THE BUTTONS — big, obvious, tap-friendly */
+.stat-btn{
+  width:44px;height:44px;
+  background:var(--ink);
+  color:var(--paper);
+  border:none;
+  border-radius:3px;
+  font-size:1.4rem;
+  font-weight:300;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.12s,opacity 0.12s;
+  flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.stat-btn:active{background:#3a3020}
+.stat-btn.minus{background:var(--paper3);color:var(--ink);border:1px solid var(--border-dark)}
+.stat-btn.minus:active{background:var(--paper2)}
+.stat-btn:disabled,.stat-btn[disabled]{opacity:0.2;cursor:not-allowed;pointer-events:none}
+.derived-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:0.6rem;margin-bottom:1.2rem;
+}
+.derived-card{
+  background:white;border:1px solid var(--border);
+  border-radius:3px;padding:0.65rem 0.8rem;text-align:center;
+}
+.dc-label{font-family:'Josefin Sans',sans-serif;font-size:0.6rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:0.15rem}
+.dc-val{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--rust)}
+.dc-sub{font-size:0.72rem;color:#aaa;margin-top:0.1rem}
+
+/* ── SKILLS ── */
+.skill-sec-title{
+  font-family:'Josefin Sans',sans-serif;font-size:0.72rem;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--teal);border-bottom:1px solid var(--border);
+  padding-bottom:0.35rem;margin:1rem 0 0.6rem;
+}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.4rem;margin-bottom:0.5rem}
+.skill-chip{
+  display:flex;align-items:center;gap:0.5rem;
+  padding:0.45rem 0.65rem;
+  background:white;border:1px solid var(--border);
+  border-radius:2px;cursor:pointer;transition:all 0.12s;
+  font-size:0.88rem;
+}
+.skill-chip:hover{border-color:var(--teal-dim)}
+.skill-chip.on{border-color:var(--teal);background:var(--teal-pale);color:var(--teal)}
+.skill-chip .sk-stat{font-family:'Josefin Sans',sans-serif;font-size:0.6rem;font-weight:700;
+  letter-spacing:0.06em;color:#aaa;margin-left:auto}
+.skill-chip.on .sk-stat{color:var(--teal-dim)}
+.counter-bar{
+  background:var(--paper2);border:1px solid var(--border);
+  border-radius:2px;padding:0.5rem 0.8rem;
+  font-family:'Josefin Sans',sans-serif;font-size:0.8rem;font-weight:600;
+  letter-spacing:0.05em;text-align:center;margin-bottom:1rem;color:#5a4030;
+}
+.counter-bar .cn{font-size:1.25rem;color:var(--teal)}
+
+/* ── BOONS ── */
+.boon-domain{margin-bottom:1.5rem}
+.boon-dom-title{
+  font-family:'Josefin Sans',sans-serif;font-size:0.78rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.45rem 0.7rem;background:var(--ink);color:var(--paper);
+  border-radius:2px 2px 0 0;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.boon-dom-title.locked-dom{background:#888}
+.boon-sub-title{
+  font-family:'Josefin Sans',sans-serif;font-size:0.65rem;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--rust);border-bottom:1px solid var(--border);
+  padding:0.5rem 0.7rem 0.3rem;background:var(--paper2);
+}
+.boon-item-row{
+  display:flex;align-items:flex-start;gap:0.6rem;
+  padding:0.55rem 0.7rem;background:white;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background 0.1s;
+}
+.boon-item-row:hover{background:#fffaf5}
+.boon-item-row.boon-on{background:var(--teal-pale)}
+.boon-item-row.boon-locked{opacity:0.35;cursor:not-allowed;pointer-events:none}
+.boon-check{
+  width:18px;height:18px;border:2px solid var(--border-dark);
+  border-radius:2px;flex-shrink:0;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.7rem;color:var(--teal);transition:all 0.1s;
+}
+.boon-on .boon-check{background:var(--teal);border-color:var(--teal);color:white}
+.boon-name{font-family:'Josefin Sans',sans-serif;font-size:0.75rem;font-weight:600;
+  letter-spacing:0.03em;color:var(--ink);margin-bottom:0.15rem}
+.boon-desc{font-size:0.82rem;color:#5a4030;line-height:1.4}
+
+/* ── BACKSTORY ── */
+.bs-grid{display:grid;gap:0.9rem}
+
+/* ── INVENTORY ── */
+.inv-held{background:white;border:1px solid var(--border);
+  border-radius:3px;padding:0.8rem;margin-bottom:1rem;min-height:3rem}
+.inv-held-title{font-family:'Josefin Sans',sans-serif;font-size:0.65rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:0.5rem}
+.inv-slot{display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0;
+  border-bottom:1px solid #eee;font-size:0.9rem}
+.inv-slot:last-child{border-bottom:none}
+.inv-slot-name{flex:1}
+.qty-ctrl{display:flex;align-items:center;gap:0.3rem}
+.qty-btn{
+  width:28px;height:28px;background:var(--paper3);border:1px solid var(--border-dark);
+  border-radius:2px;cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:background 0.1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.qty-btn:active{background:var(--border)}
+.qty-num{font-family:'Josefin Sans',sans-serif;font-size:0.85rem;font-weight:700;
+  min-width:20px;text-align:center;color:var(--rust)}
+.cat-header{
+  font-family:'Josefin Sans',sans-serif;font-size:0.72rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--teal);border-bottom:1px solid var(--border);
+  padding:0.5rem 0 0.3rem;margin:0.8rem 0 0.5rem;
+  cursor:pointer;display:flex;align-items:center;gap:0.4rem;
+}
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0.35rem}
+.item-chip{
+  display:flex;align-items:center;gap:0.4rem;
+  padding:0.35rem 0.55rem;background:white;border:1px solid var(--border);
+  border-radius:2px;cursor:pointer;font-size:0.83rem;transition:all 0.1s;
+}
+.item-chip:hover{border-color:var(--rust-dim);background:#fffaf5}
+.item-chip.has{border-color:var(--rust-dim);background:#fff8f5;color:var(--rust)}
+.item-qty{font-family:'Josefin Sans',sans-serif;font-size:0.65rem;font-weight:700;
+  margin-left:auto;background:var(--rust-pale);color:var(--rust);
+  padding:0.1rem 0.35rem;border-radius:2px}
+
+/* ── SHEET ── */
+.sheet-wrap{background:white;border:2px solid var(--ink);border-radius:3px;
+  padding:1.5rem;margin-top:0.5rem}
+.sheet-name{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;
+  color:var(--ink);text-align:center;border-bottom:3px double var(--ink);
+  padding-bottom:0.6rem;margin-bottom:0.3rem}
+.sheet-sub{font-family:'Josefin Sans',sans-serif;font-size:0.72rem;font-weight:600;
+  letter-spacing:0.2em;text-transform:uppercase;color:#888;text-align:center;
+  margin-bottom:1.2rem}
+.sheet-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:540px){.sheet-cols{grid-template-columns:1fr}}
+.sheet-sec-title{font-family:'Josefin Sans',sans-serif;font-size:0.65rem;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--rust);
+  border-bottom:1px solid var(--border-dark);padding-bottom:0.25rem;margin-bottom:0.5rem;margin-top:1rem}
+.sheet-row{display:flex;justify-content:space-between;font-size:0.88rem;
+  padding:0.18rem 0;border-bottom:1px solid #eee;color:#5a4030}
+.sheet-row:last-child{border-bottom:none}
+.sheet-row strong{color:var(--ink)}
+.sheet-pills{display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.3rem}
+.sheet-pill{font-family:'Josefin Sans',sans-serif;font-size:0.62rem;font-weight:600;
+  padding:0.15rem 0.5rem;border-radius:20px;border:1px solid;letter-spacing:0.04em}
+.sp-teal{background:var(--teal-pale);border-color:var(--teal-dim);color:var(--teal)}
+.sp-rust{background:var(--rust-pale);border-color:var(--rust-dim);color:var(--rust)}
+
+/* ── NOTICE / ALERT ── */
+.notice{
+  padding:0.55rem 0.9rem;border-radius:2px;
+  font-size:0.87rem;margin-bottom:0.9rem;border-left:3px solid;
+}
+.notice-warn{background:var(--gold-pale);border-color:var(--gold);color:#6a4a10}
+.notice-info{background:var(--teal-pale);border-color:var(--teal);color:var(--teal)}
+
+/* ── CHARACTER BAR (save/load) ── */
+.charbar{
+  max-width:860px;margin:1.1rem auto 0;padding:0 1rem;
+  display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;
+}
+.charbar select{
+  flex:1;min-width:160px;
+  background:white;border:1px solid var(--border-dark);border-radius:2px;
+  color:var(--ink);font-family:'Josefin Sans',sans-serif;font-size:0.75rem;
+  padding:0.5rem 1.6rem 0.5rem 0.6rem;outline:none;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%237a6040' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0.6rem center;
+}
+.cbtn{
+  font-family:'Josefin Sans',sans-serif;font-size:0.68rem;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;
+  padding:0.5rem 0.8rem;border-radius:2px;border:1px solid var(--border-dark);
+  background:white;color:var(--ink);cursor:pointer;transition:all 0.15s;
+  white-space:nowrap;
+}
+.cbtn:hover{border-color:var(--ink);background:var(--paper2)}
+.cbtn-save{background:var(--teal);border-color:var(--teal);color:white}
+.cbtn-save:hover{background:var(--teal-dim)}
+.cbtn-del{color:var(--red);border-color:rgba(139,26,26,0.4)}
+.cbtn-del:hover{background:rgba(139,26,26,0.08);border-color:var(--red)}
+.charbar-status{
+  width:100%;font-family:'Josefin Sans',sans-serif;font-size:0.68rem;
+  color:var(--teal);letter-spacing:0.03em;min-height:1.1em;
+}
+
+/* ── NAV BUTTONS ── */
+.nav-row{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--border);
+  gap:0.8rem;
+}
+.btn{
+  font-family:'Josefin Sans',sans-serif;font-size:0.78rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:0.7rem 1.5rem;border-radius:2px;border:2px solid;
+  cursor:pointer;transition:all 0.15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:#3a3020}
+.btn-secondary{background:transparent;border-color:var(--border-dark);color:var(--ink)}
+.btn-secondary:hover{border-color:var(--ink)}
+.btn-print{background:var(--teal);border-color:var(--teal);color:white}
+.btn-print:hover{background:var(--teal-dim)}
+
+/* ── BADGE ── */
+.badge{
+  display:inline-block;font-family:'Josefin Sans',sans-serif;
+  font-size:0.58rem;font-weight:700;letter-spacing:0.07em;
+  padding:0.1rem 0.4rem;border-radius:2px;vertical-align:middle;
+}
+.badge-p{background:var(--rust-pale);color:var(--rust);border:1px solid rgba(139,58,26,0.25)}
+.badge-s{background:var(--teal-pale);color:var(--teal);border:1px solid rgba(26,92,92,0.25)}
+.badge-d{background:var(--gold-pale);color:var(--gold);border:1px solid rgba(160,120,32,0.25)}
+/* ── PRINT ── */
+@media print{
+  @page{
+    size:letter portrait;
+    margin:0.4in;
+  }
+  /* Hide everything except the sheet panel */
+  .header,.steps,.panel:not(#p8),.nav-row{display:none!important}
+  #p8{display:block!important;padding-top:0!important}
+  body{background:white!important;background-image:none!important;min-height:0}
+  .app{max-width:100%!important;padding:0!important;margin:0!important}
+
+  /* Force the sheet to fit one page */
+  .sheet-wrap{
+    border:1.5px solid #111!important;
+    padding:0.6rem 0.8rem!important;
+    margin:0!important;
+    break-inside:avoid;
+    page-break-inside:avoid;
+  }
+  /* Tighten vertical rhythm so content compresses */
+  .sheet-name{font-size:1.4rem!important;padding-bottom:0.3rem!important;margin-bottom:0.15rem!important}
+  .sheet-sub{font-size:0.62rem!important;margin-bottom:0.6rem!important}
+  .sheet-cols{gap:0.8rem!important}
+  .sheet-sec-title{font-size:0.58rem!important;margin-top:0.5rem!important;padding-bottom:0.1rem!important;margin-bottom:0.25rem!important}
+  .sheet-row{font-size:0.75rem!important;padding:0.08rem 0!important}
+  .sheet-pills{gap:0.2rem!important;margin-top:0.15rem!important}
+  .sheet-pill{font-size:0.55rem!important;padding:0.08rem 0.35rem!important}
+
+  /* Prevent any element from forcing a new page */
+  *{page-break-inside:avoid!important;break-inside:avoid!important}
+  html,body{height:auto!important}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">4<span>M</span></div>
+  <div class="header-sub">Martials · Mutants · Manipulators · Mages</div>
+  <div class="header-rule"></div>
+</div>
+
+<div class="charbar">
+  <select id="charSelect" onchange="onCharSelectChange()">
+    <option value="">— My Characters —</option>
+  </select>
+  <button type="button" class="cbtn cbtn-save" onclick="saveCharacter()">💾 Save</button>
+  <button type="button" class="cbtn" onclick="loadSelectedCharacter()">📂 Load</button>
+  <button type="button" class="cbtn" onclick="newCharacter()">+ New</button>
+  <button type="button" class="cbtn cbtn-del" onclick="deleteSelectedCharacter()">🗑 Delete</button>
+  <button type="button" class="cbtn" onclick="exportCharacterJSON()">⬇ Export</button>
+  <button type="button" class="cbtn" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importCharacterJSON(this.files[0])">
+  <div class="charbar-status" id="charbarStatus"></div>
+</div>
+
+<div class="app">
+
+  <div class="steps" id="stepsBar">
+    <button class="step-btn active" onclick="goTo(0)"><span class="sn">01</span>The Basics</button>
+    <button class="step-btn" onclick="goTo(1)"><span class="sn">02</span>Skills</button>
+    <button class="step-btn" onclick="goTo(2)"><span class="sn">03</span>Domain</button>
+    <button class="step-btn" onclick="goTo(3)"><span class="sn">04</span>Origin</button>
+    <button class="step-btn" onclick="goTo(4)"><span class="sn">05</span>Background</button>
+    <button class="step-btn" onclick="goTo(5)"><span class="sn">06</span>Boons</button>
+    <button class="step-btn" onclick="goTo(6)"><span class="sn">07</span>Backstory</button>
+    <button class="step-btn" onclick="goTo(7)"><span class="sn">08</span>Inventory</button>
+    <button class="step-btn" onclick="goTo(8)"><span class="sn">09</span>Sheet</button>
+  </div>
+
+  <!-- 0: THE BASICS -->
+  <div class="panel active" id="p0">
+    <div class="stitle"><span class="stitle-num">Step 01</span> The Basics</div>
+    <p class="sdesc">Name your character and set their level — level determines your stat point budget and proficiency count. Then distribute your stat points below.</p>
+    <div class="grid2">
+      <div class="field"><label>Character Name</label>
+        <input type="text" id="charName" placeholder="Enter name…" oninput="S.name=this.value">
+      </div>
+      <div class="field"><label>Level</label>
+        <select id="charLevel" onchange="onLevelChange()">
+          <option value="1">Level 1 — Novice</option>
+          <option value="2">Level 2</option><option value="3">Level 3</option>
+          <option value="4">Level 4</option><option value="5">Level 5</option>
+          <option value="6">Level 6</option><option value="7">Level 7</option>
+          <option value="8">Level 8</option><option value="9">Level 9</option>
+          <option value="10">Level 10 — Capstone</option>
+        </select>
+      </div>
+    </div>
+    <div id="statUI"></div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goTo(1)">Next: Skills →</button>
+    </div>
+  </div>
+
+  <!-- 1: SKILLS -->
+  <div class="panel" id="p1">
+    <div class="stitle"><span class="stitle-num">Step 02</span> Proficiencies</div>
+    <p class="sdesc">Choose skills you're proficient in. Proficiency adds your proficiency bonus to checks.</p>
+    <div class="counter-bar">Selected: <span class="cn" id="profCount">0</span> / <span class="cn" id="profMax">4</span></div>
+    <div id="skillsUI"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(2)">Next: Domain →</button>
+    </div>
+  </div>
+
+  <!-- 2: IDENTITY -->
+  <div class="panel" id="p2">
+    <div class="stitle"><span class="stitle-num">Step 03</span> Domain</div>
+    <p class="sdesc">Choose your combat domains. Available domains depend on your stat allocations.</p>
+    <div class="grid2">
+      <div class="field"><label>Primary Domain</label>
+        <select id="domainA" onchange="onDomainChange()"></select>
+      </div>
+      <div class="field"><label>Secondary Domain <small style="font-weight:300;letter-spacing:0;text-transform:none;font-size:0.7em">(optional)</small></label>
+        <select id="domainB" onchange="onDomainChange()"></select>
+      </div>
+    </div>
+    <div id="domainNotice"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Next: Origin →</button>
+    </div>
+  </div>
+
+  <!-- 3: ORIGIN -->
+  <div class="panel" id="p3">
+    <div class="stitle"><span class="stitle-num">Step 04</span> Origin</div>
+    <p class="sdesc">Your origin determines resistances, vulnerabilities, and your level 10 capstone.</p>
+    <div class="card-grid" id="originGrid"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Next: Background →</button>
+    </div>
+  </div>
+
+  <!-- 4: BACKGROUND -->
+  <div class="panel" id="p4">
+    <div class="stitle"><span class="stitle-num">Step 05</span> Background</div>
+    <p class="sdesc">Your background provides starting equipment, extra boons, and sometimes banes.</p>
+    <div class="field">
+      <label>Filter by Domain</label>
+      <select id="bgFilter" onchange="renderBG()">
+        <option value="all">All Selectable Backgrounds</option>
+        <option value="Martial">Martial</option>
+        <option value="Mutant">Mutant</option>
+        <option value="Manipulator">Manipulator</option>
+        <option value="Mage">Mage</option>
+      </select>
+    </div>
+    <div class="card-grid" id="bgGrid"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(5)">Next: Boons →</button>
+    </div>
+  </div>
+
+  <!-- 5: BOONS -->
+  <div class="panel" id="p5">
+    <div class="stitle"><span class="stitle-num">Step 06</span> Boons</div>
+    <p class="sdesc">Choose your starting boons. Boons marked ★ must be taken first to unlock their subdomain.</p>
+    <div class="counter-bar">Boons selected: <span class="cn" id="boonCount">0</span> / <span class="cn" id="boonMax">2</span></div>
+    <div id="boomsUI"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(4)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Next: Backstory →</button>
+    </div>
+  </div>
+
+  <!-- 6: BACKSTORY -->
+  <div class="panel" id="p6">
+    <div class="stitle"><span class="stitle-num">Step 07</span> Backstory</div>
+    <p class="sdesc">Flesh out your character's history and motivations.</p>
+    <div class="bs-grid">
+      <div class="field"><label>Past Events</label><textarea id="bs_past" rows="3" placeholder="What brought you to this point?"></textarea></div>
+      <div class="field"><label>Motivation</label><textarea id="bs_mot" rows="3" placeholder="Why are you pursuing the main story?"></textarea></div>
+      <div class="field"><label>Personal Goal</label><textarea id="bs_goal" rows="2" placeholder="One thing you want to achieve…"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>An Enemy</label><textarea id="bs_enemy" rows="2" placeholder="A rival or foe…"></textarea></div>
+        <div class="field"><label>An Ally</label><textarea id="bs_ally" rows="2" placeholder="A friend or mentor…"></textarea></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="bs_notes" rows="3" placeholder="Personality, appearance, secrets…"></textarea></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(5)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(7)">Next: Inventory →</button>
+    </div>
+  </div>
+
+  <!-- 7: INVENTORY -->
+  <div class="panel" id="p7">
+    <div class="stitle"><span class="stitle-num">Step 08</span> Inventory</div>
+    <p class="sdesc">Manage equipment. Tap an item to add it.</p>
+    <div class="inv-held">
+      <div class="inv-held-title">Carried Items</div>
+      <div id="invSlots"><span style="color:#aaa;font-size:0.88rem">No items yet.</span></div>
+    </div>
+    <div class="field"><label>Search Items</label>
+      <input type="text" id="invSearch" placeholder="Search…" oninput="renderCatalog(this.value)">
+    </div>
+    <div id="invCatalog"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(6)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(8)">View Sheet →</button>
+    </div>
+  </div>
+
+  <!-- 8: SHEET -->
+  <div class="panel" id="p8">
+    <div class="stitle"><span class="stitle-num">Step 09</span> Character Sheet</div>
+    <div id="sheetDiv"></div>
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goTo(7)">← Back</button>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn btn-secondary" onclick="saveSheetTXT()">💾 Save as TXT</button>
+        <button class="btn btn-secondary" onclick="saveSheetPNG()">🖼 Save as PNG</button>
+        <button class="btn btn-secondary" onclick="saveSheetJPG()">🖼 Save as JPG</button>
+        <button class="btn btn-print" onclick="window.print()">🖨 Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────────────────
+const ORIGINS=[
+  {name:"Animist",desc:"Born during a Native American medicine man's ritual, imbued with animalistic qualities. Animist magic is grassy green.",bonus:"Start with Bestial Face boon (free). Resistant to Poison. Vulnerable to Necrotic.",tags:[{t:"Resist Poison",c:"tag-r"},{t:"Vuln. Necrotic",c:"tag-v"},{t:"Free Bestial Face",c:"tag-b"}],capstone:"Spirit Warrior: Once/day, become possessed by nature spirits. Fly 60ft, Physicality skills max at +10 for 1 minute."},
+  {name:"Demonic",desc:"Half-demon child, cursed, or bound by a bad demon contract. Demonic magic is red or smokeless fire.",bonus:"Create Curse Contracts (accept −1d6 on a skill, impose same on a visible target). Resistant to Fire. Vulnerable to Radiant.",tags:[{t:"Resist Fire",c:"tag-r"},{t:"Vuln. Radiant",c:"tag-v"},{t:"Curse Contracts",c:"tag-b"}],capstone:"Demonic Sword: Once/day, conjure a flaming sword (3d12 fire, +10 to-hit) + flaming aura for 1 minute."},
+  {name:"Divine",desc:"Half-angel, church-blessed, or oath-sworn. Divine magic is glimmering white or gold.",bonus:"Instantly cure natural poison/disease on yourself or others as an action. Resistant to Radiant. Vulnerable to Acid.",tags:[{t:"Resist Radiant",c:"tag-r"},{t:"Vuln. Acid",c:"tag-v"},{t:"Cure Poison/Disease",c:"tag-b"}],capstone:"Angelic Fury: Once/day, grow angel wings (60ft fly) + all weapons deal +2d12 radiant for 1 minute."},
+  {name:"Eldritch",desc:"Cult member, child of a cultist, or exposed to Eldritch energy. Magic is sickly yellow or pale green.",bonus:"Gain one free boon from Mutant: Extra Limb Subdomain. Resistant to Acid. Vulnerable to Poison.",tags:[{t:"Resist Acid",c:"tag-r"},{t:"Vuln. Poison",c:"tag-v"},{t:"Free Extra Limb",c:"tag-b"}],capstone:"Acid Blob: Once/day, become an amorphous tentacle blob. Immune to bludgeoning, fit through 1-inch gaps, +2d12 acid damage on strikes for 1 minute."},
+  {name:"Esoteric",desc:"Self-taught through diligent training and study of mystical forces. Esoteric magic is blue or violet.",bonus:"Choose: +4 HP, +2 Mana Points, OR +2 Psychic Points. No resistances or vulnerabilities.",tags:[{t:"No Resistances",c:"tag-b"},{t:"No Vulnerabilities",c:"tag-b"},{t:"+4 HP or +2 MP/PP",c:"tag-b"}],capstone:"True Liberation: Once/day, immune to all conditions including death for 1 minute."},
+  {name:"Voodoo",desc:"Haitian descent, forcibly brought to America. A Voodoo doll was possessed by an Iwa spirit.",bonus:"Start with 1 free boon in Mage: Voodoo Subdomain. Resistant to Necrotic. Vulnerable to Fire.",tags:[{t:"Resist Necrotic",c:"tag-r"},{t:"Vuln. Fire",c:"tag-v"},{t:"Free Voodoo Boon",c:"tag-b"}],capstone:"Fury of the Spirits: Once/day, Voodoo doll becomes sentient and duplicates all your actions for 1 minute."}
+];
+
+const SKILLS={
+  phys:[{n:"Athletics",d:"Running, jumping, swimming, climbing"},{n:"Constitution",d:"Resist poison, disease, bodily endurance"},{n:"Dodge",d:"Evade attacks — one of the most common checks"},{n:"Machismo",d:"Impress, intimidate, or seduce via physical display"},{n:"Nimble Fingers",d:"Lockpicks, pickpocketing, sleight of hand"},{n:"Stealth",d:"Move undetected, hide, make surprise attacks"},{n:"Unarmed Strikes",d:"Bare-hand combat; damage = 1 + Physicality bonus"}],
+  pers:[{n:"Bravery",d:"Resist fear and intimidation effects"},{n:"Deception",d:"Lie convincingly or wear disguises"},{n:"Desperation",d:"Adrenaline boost when Near Death (<10% HP)"},{n:"Insight",d:"Read mood, motives, or detect lies"},{n:"Intimidation",d:"Coerce through threats or threatening demeanor"},{n:"Magic",d:"Control magic outside prescribed spells"},{n:"Performance",d:"Painting, singing, playing instruments"},{n:"Persuasion",d:"Influence opinions through logic or charisma"},{n:"Willpower",d:"Resist falling prone when bloodied or near death"}],
+  ment:[{n:"Deduction",d:"Recall and organize facts to solve problems"},{n:"Engineering",d:"Build, operate, or repair complex objects"},{n:"History",d:"Recall historical facts"},{n:"Investigation",d:"Search an area for clues or hidden objects"},{n:"Medicine",d:"Treat illness and injury with modern tools"},{n:"Mental Strain",d:"Endure psychic attacks and telekinetic overreach"},{n:"Nature",d:"Identify plants/animals, handle animals, brew herbal remedies"},{n:"Perception",d:"Use senses to locate something instantly (free action in combat)"},{n:"Religion",d:"Recall info about religions, perform rituals"},{n:"Survival",d:"Craft from natural materials, track, find food and water"}]
+};
+
+const BACKGROUNDS=[
+  {domain:"Martial",name:"Fallen Gentleman",req:"1 boon: Martial Sharpshooter · Eldritch origin",boons:["Ain't Dead Yet: Once per game, if you die, fall unconscious instead.","Revenge: Firearms deal +1 die of damage against creatures who've hurt you before."],banes:[],equip:"Tea kit, Queen Ann, 10 pistol rounds, gentleman's gloves",coin:"1 eagle"},
+  {domain:"Martial",name:"Juggernaut",req:"1 boon: Martial Bludgeoner · Animist origin",boons:["Tank: Begin with +5 HP.","Hero: +1d6 to all Bravery and Willpower checks.","Superhuman Fortitude: When damage would drop you to 0 HP, make a Willpower check to stay conscious."],banes:[],equip:"Basic kit, coffee kit, club, Bear Spirit Armor, gunstock war club",coin:"1 quarter eagle"},
+  {domain:"Martial",name:"Paladin",req:"1 boon: Martial Slasher · Divine origin",boons:["Swordsman: +1d6 to hit or damage with a sharp weapon once per day.","Parry: Attack with a sharp weapon instead of a Dodge check to deflect melee attacks.","Code of Honor: Use your reaction to take damage for an ally within 10 ft."],banes:["Cannot gain proficiency with firearms, nor advantage on firearm checks."],equip:"Basic kit, tea kit, chainmail, longsword or shortsword + shield",coin:"1 quarter eagle"},
+  {domain:"Martial",name:"Officer",req:"1 boon: Martial Sharpshooter · Demonic origin",boons:["Officer's Orders: Once/day, give +1d6 to a subordinate's skill check.","Military Tactics: +1d6 to all to-hit rolls when within 5ft of an ally."],banes:[],equip:"Officer's gloves, uniform, tricorn hat, officer's saber, officer's pistol, Kentucky rifle, 40 rounds",coin:""},
+  {domain:"Martial",name:"Oungan Warrior",req:"1 boon: Martial Hand-to-Hand · Voodoo origin",boons:["Spirit Possession: Fully possess yourself 1 min/day. −2 Mentality & Personality, +3 Physicality.","Oathbreaker: +2 to-hit against targets identified as Oath Breakers."],banes:[],equip:"Voodoo doll",coin:"None",lang:"Bantu"},
+  {domain:"Martial",name:"Rebel",req:"2 boons: Martial Sharpshooter · Esoteric (Any)",boons:["Rebel Alliance: You know rebel codewords and where to find rebel leaders.","Act of Rebellion: +1d6 to checks to sabotage British equipment/buildings."],banes:["No Shortcuts: May only take boons from the Martial Domain."],equip:"Basic kit, camping kit, American uniform, Ferguson rifle, 20 rounds, dynamite",coin:"1 quarter eagle"},
+  {domain:"Martial",name:"Retired Boxer",req:"1 boon: Martial Hand-to-Hand · Any origin",boons:["Still Got It: +1d6 to hit or damage with unarmed strikes once per day.","Fighter's Grit: +1d6 to Willpower checks to resist going prone when Bloodied or Near Death."],banes:["CTE: DM may impose −1d6 on one of your Mentality checks once per day."],equip:"Basic kit, coffee kit, boxing trophy, boxing gloves",coin:"1 quarter eagle"},
+  {domain:"Martial",name:"Traitorous Gentleman",req:"1 boon: Martial Sharpshooter · Eldritch origin",boons:["Trust of the Wealthy: +1d6 to Personality checks with wealthy/connected people.","Master of Surprise: Dual-wield pistols? Make 2 shots before combat starts.","Traitor's Shot: Firearms deal +1 die of damage against allies/friends you betray."],banes:["House of Cards: If your double life is exposed, lose all background boons."],equip:"Tea kit, 2 Queen Anns, Gentleman's Domino Mask, Gloves, Pocket Watch, Tie",coin:"5 eagles"},
+  {domain:"Mutant",name:"Demonic Pact",req:"1 boon: Mutation Domain · Demonic origin",boons:["Hellfire: Once/day, engulf yourself in hellish flames for 1 minute. Melee attackers must Dodge DC 12 or take 1d12 magic damage."],banes:[],equip:"Basic kit",coin:"1 silver half dollar"},
+  {domain:"Mutant",name:"Eldritch Tentacle",req:"1 boon: Mutation Extra Limb · Eldritch origin",boons:["Symbiotic Parasite: Once/day, reaction to avoid all damage by launching 20ft away."],banes:[],equip:"Eldritch cultist kit",coin:"1 eagle"},
+  {domain:"Mutant",name:"Ethereal Conjurer",req:"1 boon: Mutation Domain · Esoteric (Any)",boons:["Indomitable Will: Proficient in Bravery and Willpower (doesn't count against proficiencies).","Pride: Once/day, if you fail an attack roll or DC ≤20 check, choose to succeed instead."],banes:["Arrogance: You may not wield weapons."],equip:"Basic kit, coffee kit, journal of esoteric research",coin:"1 eagle"},
+  {domain:"Mutant",name:"Eye of the Great Spirit",req:"1 boon: Mutation Enhanced Eyes + 1 boon: Martial Sharpshooter · Animist origin",boons:["Animist Eye: See invisible animist spirits; they may guide you at DM's discretion."],banes:[],equip:"Basic kit, Ferguson rifle, 20 rounds, dynamite",coin:"1 quarter eagle"},
+  {domain:"Mutant",name:"Face of the Deep One",req:"1 boon: Mutation Bestial Face · Eldritch origin",boons:["Deep One Biology: Gills (breathe underwater), webbed hands & feet (30ft swim speed).","Slimy Skin: Advantage on checks to escape Restrained or Grappled."],banes:["Alcoholism: Must drink at least one serving of alcohol per day or suffer Confused status."],equip:"Basic kit, coffee kit, receipt of ship sale",coin:"3 eagles"},
+  {domain:"Mutant",name:"False Face Society",req:"1 boon: Mutation Bestial Face · Animist origin",boons:["False Face Transformation: Mutations only active when mask is worn. On first donning each day: +10 temporary HP and +2 to damage rolls for 1 minute."],banes:[],equip:"Basic kit, camping kit, lucky rabbit's foot, False Face Society Mask",coin:"1 uncommon gem (~$2)",lang:"Haudenosaunee"},
+  {domain:"Mutant",name:"Prophet of Mutation",req:"1 boon: Mutation Domain · Divine origin",boons:["Angel Wings: Once/day, grow angel wings for 10 minutes (60ft fly speed)."],banes:[],equip:"Basic kit, tea kit, cleric kit",coin:"1 half eagle"},
+  {domain:"Mutant",name:"Self-Made Chimera",req:"1 boon: Mutant Domain · Esoteric (Any)",boons:["Controlled Mutation: Once per long or short rest, swap one Mutant boon you know for a different one you qualify for.","Anatomical Insight: +1d6 to Medicine or Engineering checks involving anatomy, biology, or surgical augmentation."],banes:["Rejected by Society: You are physically hideous — everyone who lays eyes on you views you with immediate contempt and disgust."],equip:"Basic kit, camping kit, surgeon's tools, journal of esoteric research",coin:"1 half eagle"},
+  {domain:"Mutant",name:"Test Subject",req:"1 boon: Mutation Domain + 1 boon: Mage Domain · Eldritch origin",boons:["Radioactive Body: Extra limb unarmed strike damage replaced with 1d12 magic damage.","Cosmic Burst: Center Explosive Bolt on yourself to increase its radius by 10ft."],banes:["Brain Cancer: Permanent −2 to Mentality score."],equip:"Basic kit, tattered lab garments",coin:"None"},
+  {domain:"Mutant",name:"The Punished One",req:"1 boon: Mutation Domain + 1 boon: Mage Voodoo · Voodoo origin",boons:["Undead Hunger: Bite attack (1d8 sharp). Heal for half damage dealt against living humans.","Deathless Nature: You do not need to eat, sleep, or breathe."],banes:["Ravenous: Must consume 4 damage of living human flesh per 24hrs or gain exhaustion.","Undead Transformation: If you die, become a mindless ghoul."],equip:"Basic kit, Voodoo doll",coin:"None"},
+  {domain:"Manipulator",name:"Cultist",req:"2 boons: Manipulator Domain · Eldritch or Demonic origin",boons:["Delirium: Once/day, subtract 1d6 from a target's Mental Strain check.","Insanity: Your thoughts cannot be read by psychics."],banes:[],equip:"Cultist kit, thieve's kit, obsidian mirror",coin:"$3 worth of ruby shards"},
+  {domain:"Manipulator",name:"Elite Gentleman",req:"1 boon: Manipulator Social Manipulator · Esoteric (Any)",boons:["Connections: Once per game, call in a financial or political favor.","Deceiver: Once/day, +1d6 to an insight or deception check."],banes:["Coward: Cannot become proficient in Bravery or Willpower, nor gain advantage on either."],equip:"Tea kit, Queen Ann, 10 pistol rounds, gentleman's gloves, golden rapier",coin:"5 eagles"},
+  {domain:"Manipulator",name:"Infiltrator",req:"1 boon: Manipulator Psionic · Eldritch origin",boons:["Delirium: Once/day, subtract 1d6 from a target's Mental Strain check.","Natural Telepath: Telepathy has infinite range with people you've spoken with before."],banes:[],equip:"Eldritch cultist kit, thieve's kit",coin:"Empty"},
+  {domain:"Manipulator",name:"Prodigy",req:"1 boon: Manipulator Telekinetic · Any origin",boons:["Telekinetic Tricks: +1d6 bonus to all performance checks.","Mental Fortitude: Once/day, +1d6 to any Mentality: Mental Strain check.","Telekinetic Backup: Once/day, replace a failed Physicality check with a Willpower check."],banes:[],equip:"Coffee kit, entertainment kit, academy diploma",coin:"1 quarter eagle",lang:"One European language"},
+  {domain:"Manipulator",name:"Oracle",req:"1 boon: Manipulator Clairvoyant or Precognitive Duelist · Animist, Divine, or Voodoo origin",boons:["Mental Blessing: Begin with +2 psychic points.","Mental Shield: Immune to psychic damage and Clairvoyant Targeting."],banes:[],equip:"Basic kit, choice of False Face mask, silver cross, or Voodoo doll",coin:"1 eagle + 2 eagles of poker chips"},
+  {domain:"Mage",name:"Animist Medicine Man",req:"1 boon: Mage Domain · Animist origin",boons:["Orenda: Cast spells without mana via 10-minute ritual per mana point (out of combat only).","Medicine Man: All healing spells heal +1 die of HP."],banes:[],equip:"Basic kit, camping kit, lucky rabbit's foot, False Face Society Mask",coin:"1 uncommon gem (~$2)",lang:"Haudenosaunee"},
+  {domain:"Mage",name:"Cleric",req:"1 boon: Mage Support · Divine origin",boons:["Hand of God: Healing spells restore +1 die of HP.","Mercy of God: Make any attack nonlethal at will, no mana cost.","Word of God: +1d6 to charisma checks against creatures you've spared.","Will of God: Boosted, Blinding Light, and Shield spells can be cast as a reaction."],banes:["Purity of God: Cannot take levels in Mutant or Manipulator Domains."],equip:"Basic kit, tea kit, cleric kit",coin:"1 half eagle"},
+  {domain:"Mage",name:"Cursed Child",req:"1 boon: Mage Domain · Demonic origin",boons:["Emotional Outburst: Once/day, create a 30ft radius blastwave. Objects under 300lbs are thrown 20ft and knocked over; creatures contest Physicality vs. your Personality or are thrown 20ft and knocked prone.","Demonic Outburst: Once/day, if restrained or grappled, ignite yourself (take 1d6 fire damage) to burn away non-magical restraints; anything grappling you takes 1d6 fire damage and must beat you on a contested Physicality check or release you."],banes:["Demonic Mark: You've been marked by a demon to fulfill some dark purpose. When the moment comes, fulfill it or your Demonic Outburst activates against your will until the task is complete, you die, or the demon dies."],equip:"Basic kit, hooded cloak to conceal your horns",coin:"1 quarter eagle"},
+  {domain:"Mage",name:"Infernal Pactmaker",req:"1 boon: Mage Domain · Demonic origin",boons:["Bargain for Power: Once/day, cast a spell you know without spending mana, but take 1d6 damage as the toll it exacts on your body.","Task Paralysis: As a special action, target a creature you can see for a contested Personality check. If you win, neither of you can use special actions for the next 1d4 rounds."],banes:["Marked Soul: Clergy, exorcists, and anyone sensitive to infernal presence can sense your demonic nature on sight without a check."],equip:"Basic kit, tea kit, sorcerer's kit, black candle, contract parchment",coin:"3 eagles"},
+  {domain:"Mage",name:"Detonator",req:"2 boons: Mage Evocation + knowing Explosive Bolt · Esoteric (Any)",boons:["Scrollcraft: Create Scrolls of Explosion (requires papyrus, magic ink, 5 mana, 8 hours downtime).","Explosive Wave: Creatures who fail saves vs. your explosions are also pushed 10ft back, prone."],banes:[],equip:"Basic kit, tea kit, sorcerer's kit, 3 scrolls of explosion",coin:"1 quarter eagle"},
+  {domain:"Mage",name:"Oungan Healer",req:"1 boon: Mage Support · Voodoo origin",boons:["Rada's Kindness: When you restore HP for another, restore the same amount for yourself.","Rada's Fortune: Your Rada spirit begins each day with 1d6 mana (usable only on Mage: Support spells)."],banes:[],equip:"Voodoo doll, lucky rabbit's foot, basic kit",coin:""},
+  {domain:"Mage",name:"Wizard",req:"2 boons: Mage Evocation · Esoteric (Any)",boons:["Evoker: +3 to to-hit bonus for Mage Bolt spells.","Magic Shield: Once/day, if hit by an evocation spell, deflect it in a random direction."],banes:["Age: Cannot become proficient in Athletics, nor gain advantage on athletics checks."],equip:"Basic kit, tea kit, sorcerer's kit, wand of fire bolt",coin:"1 eagle"},
+  {domain:"Mage",name:"Trickster",req:"1 boon: Mage Domain + 1 boon: Martial Domain · Esoteric (Any)",boons:["High Speed: Jumping, wall running, and vaulting require no extreme movement; climbing/swimming at full speed.","Shock and Awe: If you deal weapon damage, cast a spell as a quick action.","Relentless: If you kill with a spell or weapon attack, dash as a quick action."],banes:["Sword and Sorcery: Cannot take levels as Mutant or Manipulator.","Coward: Cannot become proficient in Bravery or Willpower."],equip:"Thieve's kit, shortsword, axe pistol, 10 pistol rounds, 3 smoke bombs, rum flask",coin:"Empty"},
+  {domain:"Mage",name:"Wordsmith",req:"Mage Art of the Word + Manipulator Social Manipulator · Any origin",boons:["Terrorizing Speech: Intimidation checks inflict the Fear condition.","Social Savant: Clairvoyance costs no mana.","Ceaseless Manipulator: Play the social game with creatures during combat.","Mockery: Overwhelmed counter increments impose a Willpower check or 1d10 psychic damage.","Soothing Words: After passing a social check, target must Willpower or be unable to attack you."],banes:["Physically Inept: Cannot take levels in Martial or Mutant Domains."],equip:"Tea kit, entertainment kit, bottle of wine, 2 wine glasses, gentleman's tie",coin:"2 eagles",lang:"German, Dutch, French, Spanish"},
+  {domain:"Mage",name:"Zephyr Druid",req:"1 boon: Mage Domain · Animist origin",boons:["Animism: Recover 1d8 mana per level (instead of 1d4) during short rest in nature.","Beast Speech: Talk to animals as if they spoke your native language.","Zephyr Wind (free): Gain the Zephyr Boon from Mage: Support (doesn't count against boons known)."],banes:[],equip:"Camping kit, lucky rabbit's foot",coin:"",lang:"Haudenosaunee"}
+];
+const BACKGROUND_FLAVOR={
+  "Fallen Gentleman":["You were a well connected and well respected person with \"old money\". And when the other wealthy capitalists loyal to Britain indulged in Eldritch Magic, you indulged as well. You used these dark powers to enhance yourself, honing your own gunslinging ability.","But you were betrayed. The business you owned was suddenly undermined, out-competed, and driven to bankruptcy by a wealthy gentleman you believed to be your friend. After your business was stolen out from under you, you were mysteriously shot in the back and left for dead by a strange man in a domino mask.","But by some miracle, or perhaps some dark joke, you survived. You swore revenge against all those who wronged you. You'll tear down the upper class who betrayed you with the very dark magic that allowed them to prosper."],
+  "Juggernaut":["You were raised by the Haudenosaunee people with the principals of honor and self sacrifice. You were taught how to summon the power of the bear, and wear its supernatural energy like armor, allowing you to perform superhuman feats of endurance. But your most superhuman feats are those of bravery and willpower.","You use both your impressive physical mass and spiritual armor to tank enemy gunfire, and use your training with a gunstock war club to bludgeon those who would hurt you and your allies. You are always motivated to save your fellow man from danger."],
+  "Paladin":["You stick to the old ways in an age of gunpowder, being the fool who brings a sword to a gunfight. You have a strong code of honor, such as chivalry or bushido. You are either devoutly religious, or uphold your personal moral principals so highly, you are able to tap into the divine through agnostic means. Your strong sense of duty and traditional values inspire those around you to be better people."],
+  "Officer":["You were an officer in the colonial army, doing what was expected of you, commanding your men and fighting the British. But one day you were wounded in battle. Bleeding out on the battlefield, desperate, afraid to die, you did what you never thought you'd do. You made a deal with The Devil. He would close your wounds and allow yout to keep fighting, and imbue you with superior knowledge of military tactics. All it would cost you, is your immortal soul.","You fight for your country, and try to do good. But in the back of your mind you know, no matter how much good you do, you will always be damned to hell. It's enough to drive a man mad to know you are always a heartbeat away from eternal suffering in the lake of fire."],
+  "Oungan Warrior":["You were captured from Haiti, and shipped across the Atlantic to work in the colonies. After being sent to work in a tobacco plantation to work, you sewed a Voodoo doll to stay true to the religious practices of your home, and resist the Christianization being forced upon you. An aggressive Petwo spirit inhabited the doll when Pandora's box was opened.","The spirit witnessed your slave owner break an oath he had made, and was filled with righteous fury. It possessed your body, and gave you the supernatural strength to kill your master with your bare hands. Now, fleeing from the law that would have you hanged for murder, you call upon this spirit to imbue you with martial prowess whenever needed."],
+  "Rebel":["No one ever handed you anything. You were never chosen by God or The Devil. You have no natural magical talent. All you have is hard work, and a rifle. When war broke out against the British, you didn't hesitate to rush to the front lines. You killed British and Eldritch horrors with headshots so effectively, people assume you're supernaturally enhanced. But you're not. You don't take shortcuts."],
+  "Retired Boxer":["You used to box for the amusement of fans, and retired after the head trauma became unsustainable. You've retained some of your fame, and locals who've seen you box will often treat you with kindness, even offering to buy you a drink, or ask for an autograph."],
+  "Traitorous Gentleman":["You are a well respected member of elite polite society. But you've witnessed the cosmic horrors that the wealthy are willing to do deals with for power, and their greed sickened you. You use the very Eldritch magic the other upper class degenerates taught you, to destroy them.","You enhance your own physical ability with dark magic, the very nobles you pretend to befriend in the back. You achieve your true goals while disguised with a domino mask, and with an elite kit of powerful magic items."],
+  "Demonic Pact":["When war broke out in America, you were terrified. You were just a civilian. You couldn't handle a weapon, much less defend yourself from British Soldiers and Shoggoths. In your fear, you were weak. You went against your God, and your own morals, and made a pact with a demon. You begged for power. You begged to be transformed into something that could stand up to the threats that surrounded you. And much to your horror, your groveling was answered.","A demon showed you a contract. A contract to form a pact of servitude. You didn't read it. You didn't care. You just wanted safety. You signed on the dotted line with a quivering hand. You forever shunned your humanity, and forfeited your access to heaven. Immediately, you began to transform. You became something horrific. Something demonic. Something that changed the rest of your life."],
+  "Eldritch Tentacle":["When you came into contact with Eldritch magic, either by choice or by force, that magic changed you. The pain was excruciating. A huge tentacle burst from your back, slithering around you like a parasite breaking free from its host. The blood loss nearly killed you. The tentacle has a mind of its own, seeking power and violence at all times. It whispers to you in the quiet moments, tempting you to shed your morals, and give into madness. You have to stay in control. Because if you lose your sanity, even for a moment, you might never come back."],
+  "Ethereal Conjurer":["No god, no devil, no spirit, no abomination. No. You gained this power through hard work, and diligent study of mystical forces. You are subservient to no one, and cursed by nothing but a powerful drive to achieve greatness. You are not cursed by mutation, you summon it. Your mutations don't define you, they obey you, conjured as translucent blue or purple energy that swirls around you by sheer force of will.","You've never bent the knee to a higher power, and that sure as hell won't start with the British invading your country. You're gonna take your country back, and you'll do it with your own logic, and your own power. When everyone else runs screaming from the Shooggoths, or worse, the British: you march forward with clenched fists, a lion's heart, and glowing eyes that burn with purpose. God bless America? No. America is blessed to have you."],
+  "Eye of the Great Spirit":["You were a soldier, just trying to do your job and kill your target. But after taking what should have been a fatal musket ball to the eye, you lost consciousness. You faded in and out of consciousness for hours, seeing men in strange masks chanting around you.","When you finally awoke, you were all alone, but your wounds were healed. Everything around you seemed richer, brighter, more vivid. Then, you realized you could see in the dark. After looking into a puddle of water, you saw one of your eyes had the slitted pupils of a predator. What other powers does your eye have?"],
+  "Face of the Deep One":["You were a sailor by trade. You always felt a calling to the sea. You were eager to investigate any uncharted island, investigate any legends of sea monsters, and brave any storm. But one day, the sea betrayed you. You were caught in a storm, and the waves were so high, you were thrown overboard. You tried to swim, but you couldn't fight the crashing waves. You thought for sure you would drown as consciousness left your body.","But suddenly you snapped awake. You realized you could breathe just fine underwater, and your hands were webbed. As you climbed back aboard your ship, you scrambled for the nearest mirror. You were now part fish. You were an Eldritch abomination known as a Deep One. Traumatized by the day's events, you sold your ship, and used alcohol to cope with your hideous new form."],
+  "False Face Society":["You were raised as a member of the Iroquois Confederacy, and joined an elite group of medicine men known as The False Face Society. You possess a wooden mask of a nature spirit, which you must wear to access the benefits of your animalistic mutations."],
+  "Prophet of Mutation":["You were always loyal to your church and your God. But it's easy to be faithful during peacetime. But your life wasn't peaceful. When your place of worship was assaulted by Shoggoths, you didn't hesitate to jump into action. You charged towards danger with nothing but your holy book in your hand, and The Lord in your heart. And at that moment, The Lord gave you the power to back up your confidence and devotion. Your Divine origin awakened in full — you transformed into something that day. Your eyes glowed gold, angel wings grew from your back, and you began to unlock mutant powers."],
+  "Self-Made Chimera":["Where Ethereal Conjurer is a mystic who conjures mutation through study, this is someone who takes a scalpel to themselves. Deliberate, self-directed physical experimentation rather than an accident or bloodline trait. The Self-Made Chimera is an abomination in the eyes of man and God, and everyone who sees one looks on in disgust."],
+  "Test Subject":["You were kidnapped by British soldiers, and forced into a test tube. They beamed you over and over again with cosmic radiation from a powerful alien object scavenged from a Mi-Go's corpse. They were trying to induce mutation, hoping to create a super weapon. Unfortunately for them, they succeeded. When your body began to mutate from the cosmic radiation, you felt a surge of strength. You blacked out. When you awoke, everyone inside the laboratory was dead, and the laboratory itself was on fire. You fled, afraid of the retaliation you would face if reinforcements arrived."],
+  "The Punished One":["You were raised in Haiti, and tasked with looking after your younger sibling after your parents passed away. But when slavers came, looking for vulnerable people to abduct into the slave trade, you hid. You were terrified, and hid in safety while your younger sibling was captured, and shipped across the sea to work a tobacco plantation.","When the great creator divinity Bondye heard of your cowardice and dereliction of duty, he punished you. He mutated your body into something horrific. Something monstrous. Your skin began to rot, and a ceaseless hunger filled your stomach. You are on the brink of becoming a ghoul, and the only way to stop this horrific transformation, is to undo your cowardice. You must go to America, find your younger sibling, and rescue them."],
+  "Cultist":["You were lost in life, seeking connection and community. You found a cult, which at first seemed to be full of good and normal people. But you rapidly spiralled into the clutches of the cult. Socially isolated from your loved ones, and facing extreme peer pressure, the cult stripped away all of your inhibitions, and drove you insane. You eventually escaped the cult, but not before a cult ritual imbued you with the psionic powers from a supernatural abomination."],
+  "Elite Gentleman":["You are a well connected and well respected person with \"old money\". You inherited great wealth, and multiplied that wealth through persuasion, lies, and manipulation. You get money and power by any means necessary, and from any source necessary. You don't care if you abuse the spiritual practices of other religions, or make dark pacts with evil forces. All that matters is you, your power, and your money."],
+  "Infiltrator":["You are an Eldritch being from another dimension, sent here to infiltrate humanity, and sabotage them. However, after arriving to this dimension, you lost your connection to the Eldritch horror who enthralled you. Now you're free to help or hinder humanity at will."],
+  "Prodigy":["You were born with incredible telekinetic power, which always wowed and amazed those around you. From simple tricks to useful feats, you were beloved by all. You were fast tracked into an academy, where it was assumed you'd succeed. But eventually, you plateaued. Your telekinetic abilities plateaued. Your academic progress plateaued. Your old tricks stopped turning heads, and the demands of real life crushed the spark that used to inspire you. Now you strive to reclaim that old glory, grow your powers, and become the one everyone loves once again."],
+  "Oracle":["Your connection to spirits from beyond this reality have paid dividends. Your religious dedication has been rewarded with a blessing: visions of the future. Your third eye is open, allowing you to perform feats no one else can even fathom.","You have previously used these powers for selfish gain, such as gambling. But this angered the spirits who blessed you. Now you must resist temptation. If you fall from the core principals espoused by your religion, indulging in gambling or other unsavory activities, your powers can be taken away in a snap."],
+  "Animist Medicine Man":["You were raised as a member of the Iroquois Confederacy, and joined an elite group of medicine men known as The False Face Society. You possess a wooden mask of a nature spirit, which you were when conducting ancient rituals. You can conduct the power of The Great Spirit to conjure magical power."],
+  "Cleric":["You've devoted yourself to God, healing, empathy, and mercy. The church raised you to be good, so when the world went to hell, you were entrusted to uphold divine virtues in the face of sin and villainy."],
+  "Cursed Child":["Someone cursed as an infant by a malevolent spirit who saw great potential in them, they were marked from the start to be different. Born with demon's horns, they were openly mocked and hated their entire lives for an appearance out of their control. At a young age, their unstable demonic powers manifested during moments of heightened emotion, often to devastating and unintended consequences."],
+  "Detonator":["You found the notebook of a wizard, and studied extensively over the course of a year. It included the instructions on how to craft Scrolls of Explosion. Now having crafted several of these scrolls, you're confident you can take this talent on the road. You set off into the world to make a difference with your newfound arcane power."],
+  "Infernal Pactmaker":["A warlock who bought their magic power with their own soul rather than earned it through study. You've completely given up on training your mind and body, willing to sacrifice your own body and soul for power at a moment's notice the second things look dire."],
+  "Oungan Healer":["You were a slave captured from Haiti, who carved a Voodoo doll in secret. You pretended to go along with the Christianization your master enforced upon you. When Pandora's Box opened, your Voodoo doll was possessed by a peaceful Rada spirit.","This is the spirit of a powerful and joyous person, who desires to bring good fortune to those who are suffering. You passed of the blessings of your Rada as Christian miracles, and leveraged that influence to persuade your master to free you, using the logic that those blessed with the gift of miracles by God should not be enslaved.","Gifted your freedom through the power of a spirit of good fortune, you have dedicated your life to spreading good fortune, kindness, and spiritual guidance to all those who are lost."],
+  "Wizard":["You spent many years delving into the occult and esoteric arts, trying to peel back the secrets of the universe through forbidden scraps of knowledge. Because of your exposure to magical secrets, when the British opened Pandora's Box, all of your previously mundane arcane treasures suddenly exploded, releasing their magical potential into you. You were flooded with the overwhelming magical power that escaped. With the secrets of the universe being flooded into your mind, you could not simply sit idly by and do nothing with the power you were blessed with. You had to act, and pick up the call to adventure."],
+  "Trickster":["A thief, a liar, a dastardly rogue, you are loyal only to yourself. As a spellcaster and a fighter, you use both weapons and magic in shock and awe tactics to blast your way through your enemies, and vanish before anyone realizes what happened."],
+  "Wordsmith":["You've gone beyond being a mere social butterfly, your words have incredible power to terrorize, soothe, and harm others through the sheer force of your words. You can defeat your enemies without ever drawing a weapon. In fact, you've invested so much mental energy into wordplay, you can't wield weapons."],
+  "Zephyr Druid":["You have learned your magic from the Animists of the Iroquois tribe, and blended it with Celtic mysticism to create a unique and powerful source of druidic magic."],
+};
+
+
+const BOONS={
+  "Martial Domain":{subtitle:"Requires Physicality +1",subdomains:{
+    "Hand to Hand":[
+      {n:"Brawling ★ (Required)",d:"Add proficiency bonus to unarmed strikes and grapple checks. Unarmed strikes deal 1d4 common damage."},
+      {n:"Boxing",d:"Your base damage for unarmed strikes deals 1d6 blunt damage instead of 1d4 common damage."},
+      {n:"Speed Bag Training",d:"Make an additional unarmed strike per standard action at levels 2, 4, 6, 8, and 10. Requires lv 2."},
+      {n:"Wrestling",d:"When you grapple a creature to send them prone, you also go prone and restrain them. When you grab them to reduce speed to zero, you also restrain them."},
+      {n:"Judo",d:"Requires Wrestling. If you successfully grapple a creature to the ground, you also deal unarmed strike damage to them."},
+      {n:"Karate",d:"If you miss a creature while attempting an unarmed strike, you may use your reaction to make an unarmed strike against them again."},
+      {n:"Jeet Kune Do",d:"If a creature within melee range misses a melee attack against you, you may use your reaction to make an unarmed strike against them."},
+      {n:"Hapkido",d:"If a creature within melee range misses a melee attack against you, you may use your reaction to attempt to grapple them."},
+      {n:"Ju Jitsu",d:"If a creature within melee range fails a contested physicality check to grapple you, you may use your reaction to attempt to grapple them."},
+      {n:"MMA",d:"If you successfully land an unarmed strike, you may use your quick action to attempt a grapple."},
+      {n:"Wing Chun",d:"If you successfully land an unarmed strike as a standard action, you may use your quick action to attempt another unarmed strike."},
+      {n:"Taekwondo",d:"Your unarmed strike range increases from 5ft to 10ft."},
+      {n:"Capoeira",d:"You may make an unarmed strike without disadvantage while prone. If the attack lands, you are now standing."},
+      {n:"Kung Fu",d:"If hit by a melee attack surpassing your AC, make a Physicality check. If higher than theirs, their attack misses. Stacks with Counter Puncher."},
+      {n:"Ninjutsu",d:"If stealthed before making an unarmed strike, add expertise bonus to to-hit and damage, and deal an additional die of damage on a hit."},
+      {n:"Cobra Strike",d:"If a creature within 15ft is subjected to a status condition giving you advantage to hit, use your reaction to move up to 15ft and make an unarmed attack."},
+      {n:"Chokeslam",d:"Full standard action: make a contested physicality check vs. a medium or smaller standing creature. On success, pick them up and slam them by the throat — twice unarmed strike damage, leaves them prone."},
+      {n:"Suplex Throw",d:"Requires Chokeslam. When performing a Chokeslam, grab by the waist instead and throw them up to 10ft in any direction, in addition to its other effects."},
+      {n:"Power Bomb",d:"Requires Chokeslam. Allows you to pick up prone creatures and slam them back down, with all the same effects as a Chokeslam."},
+      {n:"Finishing Move",d:"Requires Chokeslam. If performing a Chokeslam, Suplex Throw, or Power Bomb on a Near Death creature, it deals 5x your normal unarmed strike damage."}
+    ],
+    "Bludgeoner":[
+      {n:"Blunt Training ★ (Required)",d:"Add proficiency bonus to attack rolls with blunt melee weapons. Extra limbs from the Mutant domain that deal blunt damage count as blunt weapons."},
+      {n:"Chain of the Body",d:"Blunt melee weapons deal an additional d6 of damage at levels 1, 3, 5, 7, and 9."},
+      {n:"Improvised Bludgeoner",d:"Wield any blunt object under 5 pounds as a blunt melee weapon dealing 1d6 blunt damage instead of 1d4 common."},
+      {n:"Heavy Bludgeon",d:"Requires Improvised Bludgeoner. Max wieldable weapon weight = Physicality bonus ×5. Weapon deals 1d6 blunt per 5 pounds it weighs."},
+      {n:"Heavy Womp",d:"Attacking a creature your size or smaller with a blunt melee weapon: on hit they make a contested Physicality check or fall prone."},
+      {n:"Crater",d:"Requires Blunt Training or a 10-pound weapon. Hit the ground to create a 5ft radius crater — creatures within 10ft make a Physicality check (DC 10 + bonus) or are pushed 5ft back and knocked prone."},
+      {n:"Overswing",d:"Target an additional creature within melee range with your blunt melee weapon in a single attack roll."},
+      {n:"Charge Attack",d:"Move ≥10ft toward a creature before attacking with a blunt melee weapon: +1d6 per 10ft moved, maximum +3d6."},
+      {n:"Falling Attack",d:"Fall ≥10ft toward a creature before attacking with a blunt weapon: +1d6 per 10ft fallen, max +3d6. If attack lands, you take no fall damage."},
+      {n:"Shotput",d:"Throw your blunt melee weapon up to 20ft to make a ranged attack. To-hit and damage rolls remain the same."},
+      {n:"Rebound",d:"Requires Shotput. Your thrown weapons bounce back to you if they hit their target."}
+    ],
+    "Slasher":[
+      {n:"Sharp Training ★ (Required)",d:"Add proficiency bonus to attack rolls with sharp melee weapons. Extra limbs from the Mutant domain that deal sharp damage count as sharp weapons."},
+      {n:"Heightened Speed",d:"Make an additional attack with a sharp melee weapon per standard action at levels 1, 4, and 8."},
+      {n:"Tactical Shift",d:"Requires Heightened Speed. Replace one of your attack rolls with the disengage action to quickly retreat without provoking an opportunity attack."},
+      {n:"Edge Alignment",d:"Requires lv 2. Sharp melee weapons deal an extra d8 of damage."},
+      {n:"Longpoint Stance",d:"Your stance and lunging ability extend your range with sharp melee weapons by 5ft."},
+      {n:"Inside Stance",d:"Make an attack with a sharp melee weapon as a quick action."},
+      {n:"Wrath Guard",d:"Wind up your swing as a quick action to add your expertise bonus to your next sharp melee weapon attack."},
+      {n:"Back Stance",d:"As a standard action, prepare to step back. When a creature enters your range, make a single attack as a reaction — ending their movement and letting you step back 5ft without provoking an attack of opportunity."},
+      {n:"Hanging Stance",d:"As a standard action, prepare a block and counter. When a creature makes a melee attack against you, make an attack roll. If higher, their attack fails even if it hits AC, and you make a single attack against them."},
+      {n:"Wide Stance",d:"As a standard action, widen your stance. You and all allies within 5ft gain a bonus to their dodge skill equal to your expertise bonus."},
+      {n:"Spin Recover",d:"As a quick action while prone, spin with your sharp weapon extended and make an attack roll without disadvantage. On a successful attack, you end your quick action standing."},
+      {n:"Roll Recover",d:"Requires Spin Recover. As a reaction to being knocked prone, make a sharp weapon attack roll within melee range without disadvantage. On success, end your reaction standing."},
+      {n:"Bounce Recover",d:"Requires Longpoint Stance. As a reaction to being pushed back, immediately leap back and make a sharp weapon attack within melee range without disadvantage. On success, you end standing in the same space, not pushed back."},
+      {n:"Overswing",d:"Target an additional creature within melee range with your sharp melee weapon in a single to-hit roll."},
+      {n:"Charge Attack",d:"Move ≥10ft toward a creature before attacking with a sharp melee weapon: +1d8 per 10ft moved, maximum +3d8."},
+      {n:"Falling Attack",d:"Fall ≥10ft toward a creature before attacking with a sharp weapon: +1d8 per 10ft fallen, max +3d8. If attack lands, you take no fall damage."},
+      {n:"Ninjutsu Slash",d:"If stealthed before attacking with a sharp melee weapon, deal an additional 1d8 of damage (+2d8 at lv 4, +3d8 at lv 8)."}
+    ],
+    "Sharpshooter":[
+      {n:"Ranged Training ★ (Required)",d:"Add proficiency bonus to attack rolls with ranged weapons."},
+      {n:"Quickdraw",d:"When initiative begins, if not first in initiative, make a DC 12 Physicality check as a reaction to attack before anyone else. May swap loaded firearms as a free action."},
+      {n:"Quick Fire",d:"Requires Quickdraw. Shoot a ranged weapon as either a quick action or a standard action, potentially allowing two shots per turn."},
+      {n:"Special Reload",d:"Requires Quickdraw. Complete the loading action of a firearm as a special action or standard action."},
+      {n:"Lethal Aim",d:"Requires lv 3. Ranged weapons deal an additional die of damage at levels 3, 6, and 9."},
+      {n:"Missed Me",d:"If a creature makes a ranged attack at you and misses, use your reaction to make a single ranged attack."},
+      {n:"Trick Shot",d:"Curve projectiles around obstacles and ricochet them off walls. Cannot be made with more than one projectile; made with disadvantage."},
+      {n:"Stunt Shot",d:"Requires Trick Shot. Trick shots can be made with more than one projectile, and are no longer made with disadvantage."},
+      {n:"Point Blank",d:"Ignore disadvantage on ranged weapons in melee range. Firearms have advantage in melee range."},
+      {n:"Fast Reload",d:"Weapons requiring reloading as a standard action can replace that action with a quick action."},
+      {n:"Dive and Shoot",d:"If a creature enters your melee range, use your reaction to dive prone and make an attack roll. On success, their movement ends and you roll to your feet 5ft away. On fail, you fall prone."},
+      {n:"Dive for Cover",d:"If a creature declares a ranged attack against you and cover is nearby, declare your reaction before the roll — make a ranged attack and dive behind cover. On success their attack misses; on fail your AC has disadvantage."}
+    ],
+    "Hyperviolence":[
+      {n:"Severe Bleeding ★ (Required)",d:"When you bloody a creature (below half HP), they make a Constitution check (DC 10 + Physicality bonus) or bleed 1d6 necrotic per turn until healed above bloodied."},
+      {n:"Blinding Strike",d:"On a nat 20 attack, target the creature's eyes. They make a Constitution check or lose an eye (disadvantage on sight-based Perception). No eyes = Blinded."},
+      {n:"Disembowelment",d:"When you bloody a creature, target their abdomen. On a failed Constitution check, their intestines spill out — all Physicality-based checks at disadvantage until healed above bloodied."},
+      {n:"Nailed to a Wall",d:"When you bloody a creature with a sharp weapon within 5ft of a wall, target the wall. On a failed Constitution check, you forfeit your weapon and the target is pinned (Grappled) — Athletics check each turn to free themselves."},
+      {n:"Leg Chopper",d:"When you bloody a creature, target their leg. On a failed Constitution check, you cut it off. Bipedal creatures lose half movement; −10ft per leg for others. Half original legs = disadvantage on Dodge."},
+      {n:"Arm Annihilator",d:"When you bring a creature Near Death (below 10% HP), target their arm. On a failed Constitution check, you cut it off. No arms = cannot wield weapons, interact with objects, or cast spells."},
+      {n:"Nailed to the Ground",d:"When you bring a creature Near Death with a sharp weapon while they stand on the ground, target the ground. On a failed Constitution check, your weapon pins them (Restrained)."},
+      {n:"Decapitation",d:"Reduce a creature to 0 HP and target the head or neck. Your attack removes their head — instant death, no death saves, cannot be revived by any means."},
+      {n:"Staggering Strike",d:"If you deal damage to a supernatural creature (spirit, demon, angel, or Eldritch horror) and bring it below 10 HP, that creature is Staggered until the end of your next turn."},
+      {n:"Absorbing Execution",d:"If damage you deal would kill a creature, restore 1d4 HP, 1d4 psychic points, and 1d4 mana points."}
+    ]
+  }},
+  "Mutant Domain":{subtitle:"Requires Physicality +1",subdomains:{
+    "Bestial Form":[
+      {n:"Bestial Face ★ (Required)",d:"Gain the nose, ears, and eyes, or entire head, of a creature. Add proficiency bonus to Mentality checks to perceive hard-to-detect sights, sounds, and smells. Taking a second time gives advantage."},
+      {n:"Bestial Agility",d:"Your body becomes covered in scales, fur, or exoskeleton. Add proficiency bonus to Physicality checks required to move your body (running, jumping, swimming, acrobatics). Second time gives advantage."},
+      {n:"Bestial Strength",d:"Gain the arms of a creature. Add proficiency bonus to Physicality checks requiring you to lift, drag, push, or carry heavy objects. Second time gives advantage."},
+      {n:"Beastial Fortitude",d:"Gain the internal structures of a creature. Add proficiency bonus to Physicality checks made to resist poison, disease, exhaustion, or other physical Debuffs. Gain resistance to common damage. Second time gives advantage."},
+      {n:"Beastial Attack",d:"Gain the jaws, claws, or stinger of a creature. Unarmed strikes deal a base of 1d8 sharp damage. Martial boons that increase unarmed die count stack on top."},
+      {n:"Venom",d:"Requires Beastial Attack. Use your fangs or stinger to inject poison. Target makes a Physicality check (DC 10 + Physicality bonus) or is Poisoned."},
+      {n:"Running Adaptation",d:"Gain the legs of a creature. While running, make a dash action as a quick action. Stacks with other dash actions."},
+      {n:"Climbing Adaptation",d:"Requires Beastial Attack. Use your bestial claws or talons to climb vertical surfaces at walking speed."},
+      {n:"Swimming Adaptation",d:"Requires Bestial Agility. Grow gills (breathe underwater indefinitely) and fins or flippers (swim speed equals walking speed)."}
+    ],
+    "Extra Limbs":[
+      {n:"Extra Appendage ★ (Required)",d:"Gain an additional arm, tentacle, tail, or similar appendage. Make an unarmed strike as a special action."},
+      {n:"Too Many Appendages",d:"Gain an additional Extra Appendage at levels 3, 5, and 7. Each additional appendage grants one more unarmed strike per special action (max 4 at lv 7)."},
+      {n:"Bludgeon",d:"Your extra appendage hardens into a blunt weapon dealing 1d6 blunt damage."},
+      {n:"Claws",d:"Requires Bludgeon. Claws, blades, or spikes grow on your appendage — unarmed strikes deal 1d8 sharp damage."},
+      {n:"Elongate",d:"As a special action, double the length of your appendage (5ft to 10ft reach). Retract as a special action."},
+      {n:"Grasping",d:"Your appendage can wield one-handed weapons (or two-handed with two+ appendages). Use your special action to make a weapon attack, or two attacks with two appendages. Also interact with objects."},
+      {n:"Grapple",d:"Requires Grasping. Use your special action to attempt to grapple a target creature. While grappled in this way, the target is Restrained."},
+      {n:"Wings",d:"Requires two appendages. As a special action, transform your appendages into wings giving fly speed equal to walking speed. Cannot use Wings and Grasping simultaneously."},
+      {n:"Mutant Dash",d:"Requires at least two extra appendages. Use them to move faster — dash as a special action. Stacks with other dash actions."},
+      {n:"Elongated Dash",d:"Requires Elongate and Mutant Dash. As a special action, hyper-extend an appendage up to 150ft and grab any object or creature heavier than you to pull yourself toward it."},
+      {n:"Elongated Grapple",d:"Requires Elongate and Grapple. As a special action, hyper-extend an appendage up to 150ft to attempt to grapple any object or creature lighter than you. On success, you may also pull it toward you."}
+    ],
+    "Enhanced Eyes":[
+      {n:"Night Vision ★ (Required)",d:"See up to 60ft in dim light in shades of black and white."},
+      {n:"Astral Vision",d:"As a bonus action, see the stars perfectly with an unobstructed view regardless of clouds, location, or blindness. Determine true North and your location within a 5-mile radius."},
+      {n:"Aura Vision",d:"As a bonus action, see the aura of one creature within 100ft — determines their origin and level or MFI score."},
+      {n:"Hawk Vision",d:"As a bonus action, telescopically see up to 300ft away, viewing a specific creature or object as if it were right in front of you."},
+      {n:"Heat Vision",d:"As a bonus action, make a Perception check instead of a to-hit roll against a creature within 100ft. Shoot a beam of infrared radiation dealing 2d4 fire damage (4d4 at lv 3, 6d4 at lv 6, 8d4 at lv 9)."},
+      {n:"Hypnotic Vision",d:"As a bonus action, make a contested Mental Strain check against a creature within 100ft. On success, they are Dazed until the start of their next turn (Dazed creatures cannot make reactions)."},
+      {n:"Predator Vision",d:"As a bonus action, become blind to all senses except heartbeats — visualize the location of all creatures with a heartbeat within 100ft as if in an empty black void."},
+      {n:"Third Eye",d:"Gain a permanent +3 to sight-based Perception checks. Use up to two vision abilities as part of the same bonus action, using one through your third eye."},
+      {n:"Telescopic Vision",d:"Double the range of all eye-based abilities."}
+    ],
+    "Ooze (Requires Eldritch/Esoteric)":[
+      {n:"Amorphous Form ★ (Required)",d:"Bones fully dissolve into jelly. Resistance to Blunt damage, immunity to Grappled and Restrained. Pass through gaps as small as 1 inch."},
+      {n:"Acid Blood",d:"Immune to acid damage. When you receive melee damage, the attacker takes 1d4 + Constitution bonus as common (acid) damage. Cannot be dodged."},
+      {n:"Acid Vomit",d:"Take damage equal to Constitution bonus. Spray a 15ft cone of acid as a special action. Creatures in the cone make a Dodge check (DC 10 + Constitution bonus) or take 4d4 + Constitution bonus acid damage."},
+      {n:"Fully Gelatinous",d:"Completely lose your humanoid shape — become an amorphous blob or 5ft cube, using pseudopods for arms. Immune to poison and disease."},
+      {n:"Empowered Pseudopods",d:"Requires Fully Gelatinous. Your pseudopods can wield two-handed weapons with one pseudopod."},
+      {n:"Extra Pseudopods",d:"Requires Fully Gelatinous. Conjure additional pseudopods for 1 minute by taking 5 damage per pseudopod as a special action. Each grants 1 additional weapon attack or unarmed strike per standard action."},
+      {n:"Ooze Digestion",d:"Requires Acid Blood and Fully Gelatinous. Consume any organic matter as food, even if poisoned or diseased. If it was a creature that died within 24 hours, restore HP equal to its max HP (up to your max HP)."},
+      {n:"Engulf",d:"Requires Ooze Digestion. On an unarmed strike hit, make a contested Athletics check to swallow the creature whole. While swallowed: Restrained, takes 3d4 + Constitution bonus acid damage per turn. On death, restore its max HP (up to your max)."},
+      {n:"Mitosis",d:"Requires Fully Gelatinous. When you receive a Debuff, forfeit 10 HP to split off a small ooze child that carries your debuff instead. It is not sentient, does not obey you, and hunts food ravenously. It has all your Ooze boons."},
+      {n:"Mimicry",d:"Requires Fully Gelatinous. Take the form of an inanimate object you've seen. Make a Stealth check — requires a Perception or Investigation check equal to your Stealth to see through it."},
+      {n:"Mimic Teeth",d:"Requires Mimicry. Make unarmed strikes with your Mimic Teeth dealing 1d8 + Constitution bonus sharp damage. While transformed as an inanimate object, creatures within 5ft who don't realize you're a mimic take an additional 2d8 sharp damage."}
+    ]
+  }},
+  "Manipulator Domain":{subtitle:"Requires Mentality +1",subdomains:{
+    "Social Manipulator":[
+      {n:"Clairvoyance ★ (Required)",d:"Spend 1 psychic point as a special action to see all details of a Social Game with an NPC: Personality bonus, Stubbornness bonus, Complications, Overwhelmed limit, and the persuasion perk."},
+      {n:"Logical Manipulation",d:"All Personality/Logic checks you make become Mentality/Logic checks, which you are proficient in. Second time gives advantage."},
+      {n:"Psychological Manipulation",d:"Spend 2 psychic points as a special action to swap a Social Game complication with another of your choice. Spending 4 points swaps 2 complications."},
+      {n:"Psychological Enhancement",d:"Spend 2 psychic points as a special action. Target yourself or one ally you can hear — they gain proficiency in a Personality Complication of your choice. Spending 4 points grants expertise instead."},
+      {n:"Psychological Weakening",d:"Spend 2 psychic points as a special action. Make a Personality check against a target with the 'hard' complication. On success, remove it. On fail, add 1 to their Overwhelmed counter."},
+      {n:"Psychological Soothing",d:"Spend 3 psychic points as a special action to remove 1 point from a target creature's Overwhelmed counter."},
+      {n:"Phobia",d:"Spend 3 psychic points to instantly understand all of a person's fears and insecurities. Personality/Hostile checks against them are made with advantage."},
+      {n:"Overwhelm",d:"If you've failed The Social Game by overwhelming a person, spend 3 psychic points as a special action to impose a Personality check. On fail, they gain the Overwhelmed Debuff."},
+      {n:"Social Expert",d:"Gain expertise in a Personality-based skill using your psychic powers. May be taken a maximum of 3 times."}
+    ],
+    "Psionic":[
+      {n:"Telepathy ★ (Required)",d:"Instantaneously communicate your thoughts to up to 4 allies within 150ft of you, at will."},
+      {n:"Creature Telepathy",d:"Use psionic abilities on any creature, even if the description specifies 'person'."},
+      {n:"Confuse",d:"Spend 1 psychic point as a special action to impose a Mentality: Mental Strain check on a creature. On a failed check, they gain the Confused Debuff."},
+      {n:"Mass Confusion",d:"Requires Confuse. When casting Confuse, spend additional psychic points to target 1 additional creature per point spent."},
+      {n:"Bewilder",d:"Requires Confuse. Confused creatures become vulnerable to psychic damage (take 2x). If a creature dies from your psychic damage and had psychic points, you absorb them."},
+      {n:"Hallucinatory Hellscape",d:"Requires Confuse. Confused creatures are Blinded by nightmarish hallucinations."},
+      {n:"Mind Reading",d:"Spend 1 psychic point as a special action to read the surface-level thoughts of a person."},
+      {n:"Mind Delve",d:"Requires Mind Reading. Spend 2 psychic points as a special action to search a person's mind for specific information via a contested Mentality: Mental Strain check."},
+      {n:"Mind Shatter",d:"Requires Mind Delve. Spend 3 psychic points as a special action to exploit a person's vulnerabilities — deals 3d10 psionic damage (5d10 if you know their phobia). Failed Mental Strain check = also Confused."},
+      {n:"Mind Burst",d:"Spend 4 psychic points as a special action to send a psionic shockwave in a 120ft sphere. All creatures must pass a Mental Strain check or take 1d10 psionic damage. Up to 4 creatures auto-pass."},
+      {n:"Mental Expert",d:"Gain expertise in a Mentality-based skill using your psychic powers."}
+    ],
+    "Telekinetic":[
+      {n:"Telekinesis ★ (Required)",d:"Spend 1 psychic point as a special action to move an object ≤10 pounds within 60ft, up to 60ft in any direction. Spend additional psychic points to increase weight limit by 10 lbs per point."},
+      {n:"Telekinetic Gravity",d:"Target creature makes a Physicality: Athletics check. On fail, they are Restrained by overwhelming telekinetic energy pressing down on them."},
+      {n:"Creature Kinesis",d:"Target creatures with your telekinesis, as long as they are within the weight limit. They must pass a Physicality: Athletics check or be subject to your telekinesis."},
+      {n:"Telekinetic Projectile",d:"Requires Telekinesis. Throw objects lifted with telekinesis. On a hit, deals 1d4 common damage per 10 pounds (or the weapon's base damage if it's a weapon)."},
+      {n:"Telekinetic Catch",d:"Requires Telekinetic Projectile. Spend 1 psychic point as a reaction to attempt to catch a solid projectile flying at you. Make a Mentality check against the to-hit roll or dodge DC."},
+      {n:"Telekinetic Missile",d:"Requires Telekinetic Projectile. Swap the d4s of common damage from telekinetic projectiles for d10s of psionic damage."},
+      {n:"Extinguish",d:"Spend 1 psychic point to telekinetically extinguish a flame less than 5ft. Spend 1 additional point per 5ft of flame. Taking this again lets you extinguish incoming fire attacks as a reaction."},
+      {n:"Pyrokinesis",d:"Requires Extinguish. Target fire with Telekinesis and Telekinetic Projectile. Deals 1d10 Fire (Psionic) damage per 5ft of flame height (1d4 common if under 5ft). Creatures hit must make a Physicality check or start Burning."},
+      {n:"Telekinetic Expert",d:"Gain expertise in a Physicality-based skill using your psychic powers. May be taken a maximum of 3 times."}
+    ],
+    "Precognitive Duelist (Requires 1 Martial boon)":[
+      {n:"Precog Strike ★ (Required)",d:"Passive. Gain insight into how creatures will dodge by seeing a vision before they do. Make Mental Strain checks instead of to-hit rolls."},
+      {n:"Visions of Pain",d:"Passive. See a vision of how creatures will attack before they do. Replace your Dodge roll with a Mental Strain check."},
+      {n:"Visions of Failure",d:"If you miss an attack roll, it was a vision of possible failure. Spend psychic points equal to the difference to ensure the attack hits."},
+      {n:"Visions of Opportunity",d:"If a creature provokes an Opportunity Attack from you, spend 3 psychic points to make a full standard action, quick action, and special action against them instead of a single attack."},
+      {n:"Visions of Success",d:"If you get a nat 20 on a roll you feel wasn't worth it, intentionally give yourself disadvantage — your next d20 roll gains advantage. Expires after 1 hour if unused."},
+      {n:"Visions of Doom",d:"If you would be dropped to zero HP and have a spell, boon, or magic item that can heal you, use it as a reaction right before falling unconscious or dying."},
+      {n:"Visions of Danger",d:"Gain a randomized vision chosen by the DM of a dangerous event that will happen within 24 hours if no action is taken to prevent it."},
+      {n:"Psionic Mastery",d:"Gain Expertise in the Mental Strain skill."},
+      {n:"Psionic Weapons",d:"Infuse your attacks with psychic energy. Spend 1 psychic point to replace the d4s, d6s, or d8s from your damage rolls with an equal number of d10s of Psychic damage."}
+    ],
+    "Clairvoyant":[
+      {n:"Clairvoyance ★ (Required)",d:"Spend 1 psychic point as a special action to view things happening up to 100ft away in any direction, regardless of non-magical barriers. May use Enhanced Eyes features while viewing."},
+      {n:"Clairvoyant Projection",d:"Spend 1 additional psychic point during Clairvoyance to project what you see in a 3D space for others (5ft cube min, 100ft cube max). Allows zooming in and out independent of projection size."},
+      {n:"Claircognizance",d:"Spend X additional psychic points when casting Clairvoyance to see things up to X miles away."},
+      {n:"Clairvoyant Targeting",d:"Spells and psychic abilities requiring only line of sight can be used on creatures viewed through Clairvoyance. Also works with Sentinel Psychometry."},
+      {n:"Psychometry",d:"While touching an object, spend X psychic points as a special action. For X minutes, see events from the object's perspective over the previous X days. Pause, fast-forward, and rewind at will."},
+      {n:"Sentinel Psychometry",d:"While touching an object, spend X psychic points as a special action. For X days, maintain a live feed of what the object sees, accessible at any time at no additional cost."},
+      {n:"Truesight",d:"Spend 1 psychic point as a special action. See ghosts and other invisible creatures as semitransparent, blue-tinted versions of their true selves for 1 minute. If you have Clairvoyant Projection, others can see them too."},
+      {n:"Ethereal Reincorporation",d:"Requires Truesight and Clairvoyant Targeting. Attack intangible creatures as if they were solid, even if normally resistant or immune to that damage. If you have Clairvoyant Projection, others can do this too."},
+      {n:"Retrocognitive Damage",d:"Requires Ethereal Reincorporation. Spend 3 psychic points as a special action. Recall the last time a target creature took damage and cause them to suffer the exact same damage again — cannot be mitigated in any way."},
+      {n:"Clairvoyant Shielding",d:"Passive. You cannot be viewed, targeted, or damaged in any way through Clairvoyance. You are unaffected by Ethereal Reincorporation and Retrocognitive Damage."}
+    ]
+  }},
+  "Mage Domain":{subtitle:"Requires Personality +1",subdomains:{
+    "Evocation":[
+      {n:"Mage Bolt ★ (Required)",d:"Spend 1 mana point as a special action. Roll to hit a target within 90ft — deals 1d12 magic (force) damage. Each additional mana point spent adds +1d12 damage."},
+      {n:"Explosive Bolt",d:"Spend 2 mana as a standard action before casting Mage Bolt to charge it. The bolt explodes in a 10ft radius (15ft at lv 4, 20ft at lv 8). Creatures in radius make a Physicality check (DC 10 + Mentality bonus) or take full damage."},
+      {n:"Explosive Cone",d:"Spend 2 mana as a standard action before casting Mage Bolt. Release as a 20ft cone (30ft at lv 4, 40ft at lv 8). Creatures make a Physicality check (DC 10 + Mentality bonus) or take full damage."},
+      {n:"Explosive Precautions",d:"Requires Explosive Bolt or Explosive Cone. Two-handed spell. Spend 1 mana as a quick action before casting Mage Bolt — up to 5 creatures of your choice take no damage from the explosion."},
+      {n:"Mutant Caster",d:"If you have a boon from the Mutant: Extra Limbs subdomain, use each additional limb to facilitate an additional Two-Handed spell boon."},
+      {n:"Origin of Magic",d:"Change the damage subtype of your Mage Bolt based on your origin: Animist (Poison), Demonic (Fire), Divine (Radiant), Eldritch (Acid), Esoteric (Blunt), Voodoo (Necrotic)."},
+      {n:"Sniper Bolt",d:"Mage Bolt's range increases to 150ft."},
+      {n:"Vampiric Bolt",d:"Two-handed spell. If your Mage Bolt kills a creature, absorb remaining HP it had (up to your level) and any remaining mana points (up to your level)."},
+      {n:"Witch Bolt",d:"Requires 1 boon from the Voodoo Subdomain. Two-handed spell. Infuse a Voodoo effect into your Mage Bolt by spending both the mana for your bolt and the mana for the Voodoo spell."}
+    ],
+    "Support (Requires Animist/Divine/Esoteric/Voodoo)":[
+      {n:"Healing Ray ★ (Required)",d:"Spend 1 mana point as a special action to target yourself or a creature within 90ft. Recover 1d12 HP per mana point spent. Each additional mana point adds +1d12 HP."},
+      {n:"Blinding Light",d:"Spend 2 mana as a special action. Target makes a Willpower check or is Blinded for 1 minute (or until they succeed on a Willpower check at end of their turn)."},
+      {n:"Boosted",d:"Spend 2 mana as a quick action to target yourself or a creature within 90ft — they add 1d12 to their next ability check or attack roll. Expires after 1 minute if unused."},
+      {n:"Restraint",d:"Spend 4 mana as a special action to summon a 10ft radius, 10ft high cylinder within 90ft. Creatures inside make a Physicality check or are Restrained for 1 minute (or until they succeed at end of their turn)."},
+      {n:"Shield",d:"Spend 3 mana as a special action to add your proficiency bonus to your dodge skill and the dodge skill of up to 4 creatures within 90ft. Shielded creatures gain resistance to common damage."},
+      {n:"Shrink",d:"Spend 1 mana as a quick action to target yourself or a willing creature within 90ft — the creature becomes 6 inches tall, along with all their equipment, weapons, and armor."},
+      {n:"Concussed",d:"Spend 3 mana as a special action to create a pressure wave of concussive force in a 90ft radius. All creatures must make a Physicality check or be knocked prone."},
+      {n:"Mass Vulnerability",d:"Spend 4 mana as a special action to target all creatures within 90ft affected by any Debuff (including prone). They make a Physicality check or become vulnerable to a damage type of your choice for 1 minute."},
+      {n:"Mana Surge",d:"Spend 5 mana as a special action to surround yourself and up to 4 creatures within 90ft with a glimmering aura. All targeted creatures deal an additional 1d12 magic damage on all attacks until the end of your next turn."},
+      {n:"Gigantism",d:"Spend 5 mana as a special action on a target creature — they grow to 20ft tall with all equipment. Physicality bonus raised to +10, walking speed +30ft, melee attacks deal 2 extra dice of the same damage type."},
+      {n:"Zephyr Wind",d:"A 20ft radius spiral of wind surrounds yourself or a willing creature within sight. Make a Magic check against the AC of all creatures within that radius — those below the result are blown 20ft straight back and fall prone."}
+    ],
+    "Transmutation":[
+      {n:"Mending ★ (Required)",d:"Spend 1 mana as a special action to instantaneously repair any damage within a 1-foot diameter on any inanimate object."},
+      {n:"Move Material",d:"Spend 1 mana as a special action to move an amount of material fitting within a 5ft cube up to 10ft in any direction. Loose material only — connected material (except dirt, snow, etc.) causes the spell to fail."},
+      {n:"Mold Material",d:"Spend 1 mana as a special action to transmute an individual solid object of raw material fitting within a 1ft cube into any shape you desire (coin, key, dagger, etc.). No moving parts."},
+      {n:"Major Mold Material",d:"Requires Mold Material. Spend 2 mana as a special action to transmute raw material within a 5ft cube into any shape you desire. No moving parts."},
+      {n:"Transmute Weapon",d:"Requires Major Mold Material. Spend 3 mana as a special action to transmute raw materials within a 5ft cube into a non-magical weapon you've seen before, for 24 hours. Materials must be those conventionally used to construct it."},
+      {n:"Enchant Weapon",d:"Spend 4 mana as a special action while touching a number of weapons ≤ your Mentality bonus — grant +1 to hit and damage. Second casting disenchants previous items. Bonus cannot stack above +3. Daily casting for a month makes it permanent."},
+      {n:"Matter Clone",d:"Requires Major Mold Material. Spend 5 mana as a special action to transmute material within a 5ft cube into a humanoid clone of yourself for 1 minute. It has 1 HP, all your non-HP stats, and all Martial and Mutant boons. No spells or psionic abilities. Mending gives it +3 HP per cast."}
+    ],
+    "Art of the Word":[
+      {n:"Clairvoyance ★ (Required)",d:"Spend 1 mana as a special action to see all details of a Social Game with an NPC: Personality bonus, Stubbornness bonus, Complications, Overwhelmed limit, and the persuasion perk."},
+      {n:"Subtle",d:"Mastered subtlety, metaphor, and body language. Add proficiency bonus to Personality/Subtle checks. Second time gives advantage."},
+      {n:"Friendly",d:"Effortlessly exude a lighthearted demeanor. Add proficiency bonus to Personality/Friendly checks. Second time gives advantage."},
+      {n:"Empathetic",d:"Use puppydog eyes and a sad backstory to pull at heartstrings. Add proficiency bonus to Personality/Empathy checks. Second time gives advantage."},
+      {n:"Hostile",d:"Instill fear and compliance with threats. Add proficiency bonus to Personality/Hostile checks. Second time gives advantage."},
+      {n:"Logical",d:"Lay out pros and cons plainly. Add proficiency bonus to Personality/Logic checks. Second time gives advantage."},
+      {n:"Humorous",d:"Use jokes and witty retorts to loosen someone up. Add proficiency bonus to Personality/Humor checks. Second time gives advantage."},
+      {n:"Seduction",d:"Use body language and tone to appear appealing and lower someone's guard. Add proficiency bonus to Personality/Seduction checks. Second time gives advantage."}
+    ],
+    "Voodoo (Requires Demonic/Esoteric/Voodoo)":[
+      {n:"Curse of Breaking ★ (Required)",d:"Spend 1 mana as a special action. On a successful Willpower check, target suffers −1d4 to Physicality for 1 minute. This penalty does not stack with itself."},
+      {n:"Beguiling Curse",d:"Spend 4 mana as a special action. On a successful Willpower check, target takes 1d12 magic damage and is Beguiled. Bloodcurse: stab yourself for 3 damage first to deal an additional 1d12."},
+      {n:"Eye Stab",d:"Spend 2 mana as a special action. On a successful Willpower check, target takes 1d12 magic damage and their eyes start bleeding. Bloodcurse: stab yourself for 3 damage first to deal an additional 1d12."},
+      {n:"Witchfire",d:"Spend 2 mana as a special action (requires a lit flame source). On a successful Willpower check, target bursts into flames and starts Burning. Bloodcurse: burn yourself for 2 damage first to deal +1d4 fire while burning."},
+      {n:"Charming Kiss",d:"Spend 1 mana as a special action. On a successful Willpower check, target is Charmed for 1 minute. Bloodcurse: slit your mouth for 2 damage — target has disadvantage to resist the first Willpower check."},
+      {n:"Rattled Mind",d:"Spend 4 mana as a special action. On a successful Willpower check, target takes 1d12 magic damage and is Confused for 1 minute. Bloodcurse: none."},
+      {n:"Dazing Slap",d:"Spend 1 mana as a special action. On a successful Willpower check, target is Dazed for 1 minute. Bloodcurse: slit your hand for 3 damage — target also takes 1d12 magic damage on a failed check."},
+      {n:"Instant Tuberculosis",d:"Spend 3 mana as a special action. On a successful Willpower check, target is Diseased for 1 minute. Bloodcurse: cough blood for 3 damage — target also takes 1d12 magic damage on a failed check."},
+      {n:"Jumpscare",d:"Spend 1 mana as a special action to scream at a creature. Target makes a Bravery check (not Willpower) or is Frightened until end of their next turn. No Voodoo doll required; not considered magical. Bloodcurse: slash your face for 3 damage — Frightened lasts 1 minute instead."},
+      {n:"Curse of Fumbling",d:"Spend 4 mana as a reaction. On a successful Willpower check, target drops everything in their hands and is Fumbling until end of their next turn. Bloodcurse: slit your hand for 3 damage — Fumbling lasts 1 minute instead."},
+      {n:"Madness",d:"Spend 5 mana as a special action. On a successful Willpower check, target is Maddened for 1 minute."},
+      {n:"Overwhelming Insults",d:"Spend 4 mana as a special action to shout insults at a creature. On a successful Willpower check, target is Overwhelmed until end of their next turn. Bloodcurse: slit your mouth for 3 damage — lasts 1 minute instead."},
+      {n:"Paralyzing Impalement",d:"Spend 10 mana as a special action to impale your Voodoo doll on a stationary sharp object. On a successful Willpower check, target takes 3d12 magic damage and is Paralyzed for 1 minute. Doll cannot be used for anything else while impaled. Bloodcurse: cut yourself on the sharp object for 10 damage — paralysis lasts until doll is freed, with −1d6 on Willpower checks to escape."},
+      {n:"Treasonous Whispers",d:"Spend 2 mana as a special action. On a successful Willpower check, target has the Traitor debuff for 1 minute. Bloodcurse: none."},
+      {n:"Selfish Whispers",d:"Spend 2 mana as a special action. On a successful Willpower check, target is Selfish for 1 minute. Bloodcurse: none."}
+    ],
+    "Patriot (Requires Angelic/Animist)":[
+      {n:"Inspiration ★ (Required)",d:"Spend 1 mana as a special action. You or a creature you can see becomes Inspired."},
+      {n:"Song of Rest",d:"1-minute ritual, no mana cost. Recover twice as many hit points during a short rest. Heal from poison, disease, or grievous injuries during a long rest."},
+      {n:"Brave Face",d:"Spend 1 mana. You or a creature you can see becomes Brave for 1 minute."},
+      {n:"Energizing Performance",d:"Spend 3 mana. You or a creature you can see becomes Energized for 1 minute."},
+      {n:"Distinguished and Extinguished",d:"Spend 1 mana. You or a creature you can see that is on fire due to mundane or magical means immediately has those flames magically extinguished."},
+      {n:"Call for Freedom",d:"Spend 1 mana. You or a creature you can see immediately becomes Freed."},
+      {n:"Make Haste",d:"Spend 3 mana. You or a creature you can see gains Haste for 1 minute."},
+      {n:"Lock In",d:"Spend 3 mana. You or a creature you can see becomes Locked In for 1 minute."},
+      {n:"Call for Patriotism",d:"Spend 4 mana. You or a creature you can see becomes Patriotic for 1 minute."},
+      {n:"Song of Restoration",d:"Spend 1 mana. You or a creature you can see becomes instantaneously restored."},
+      {n:"Sobering Slap",d:"Spend 1 mana. Slap a Drunk creature — they immediately sober up."},
+      {n:"Enlightened",d:"Requires Lock In. Spend 5 mana. You or a creature you can see becomes Enlightened for 1 minute."},
+      {n:"Roided",d:"Requires Make Haste. Spend 5 mana. You or a creature you can see becomes Roided for 1 minute."},
+      {n:"Suave",d:"Requires Energizing Performance. Spend 5 mana. You or a creature you can see becomes Suave for 1 minute."}
+    ]
+  }}
+};
+
+const ITEMS={
+  "Weapons":["Longsword","Shortsword","Dagger","Club","Handaxe","Quarterstaff","Flintlock Pistol","Kentucky Rifle","Ferguson Rifle","Musket","Crossbow","Hand Mortar","Axe Pistol","Queen Ann Pistol","Officer's Pistol","Wand of Fire Bolt","Golden Rapier","Gunstock War Club"],
+  "Ammunition":["Pistol Rounds (10)","Rifle Rounds (20)","Mortar Rounds (3)","Crossbow Bolts (20)"],
+  "Armor & Protection":["Chainmail","Bear Spirit Armor","Leather Armor","Shield"],
+  "Kits & Tools":["Basic Kit","Coffee Kit","Tea Kit","Camping Kit","Thieve's Kit","Cleric Kit","Sorcerer's Kit","Imprisonment Kit","Entertainment Kit","Eldritch Cultist Kit","Demonic Cultist Kit"],
+  "Consumables":["Dynamite","Smoke Bomb (×3)","Rum Flask","Bottle of Wine","Healing Potion","Antitoxin"],
+  "Valuables & Misc":["1 Eagle Coin","1 Half Eagle Coin","1 Quarter Eagle Coin","Silver Half Dollar","Uncommon Gem (~$2)","Ruby Shards ($3)","Poker Chips (2 eagles)","Lucky Rabbit's Foot","Voodoo Doll","Obsidian Mirror","Pocket Watch","Scroll Blueprint","Scroll of Explosion","Boxing Trophy","Academy Diploma","Journal of Esoteric Research"],
+  "Clothing & Accessories":["Gentleman's Gloves","Officer's Gloves","Tricorn Hat","Gentleman's Domino Mask","Bandana / Face Tattoo","Gentleman's Tie","Fighter's Headband","American Uniform","False Face Society Mask","Silver Cross"]
+};
+
+// ─────────────────────────────────────────────────────────
+//  BACKGROUND EQUIPMENT MAPPING
+// ─────────────────────────────────────────────────────────
+
+// Normalize a string for fuzzy matching against ITEMS catalog keys
+function normItem(s){ return s.toLowerCase().replace(/[^a-z0-9]/g,''); }
+
+// Build a flat lookup: normalized name → canonical item name
+const ITEM_LOOKUP=(()=>{
+  const map={};
+  Object.values(ITEMS).forEach(arr=>arr.forEach(name=>{map[normItem(name)]=name;}));
+  return map;
+})();
+
+// Aliases that appear in equip strings but don't exactly match catalog names
+const EQUIP_ALIASES={
+  'queenann':'Queen Ann Pistol',
+  'queenannpistol':'Queen Ann Pistol',
+  '2queenann':'Queen Ann Pistol',           // handled with qty
+  'queenannpistols':'Queen Ann Pistol',
+  'officerspistol':'Officer\'s Pistol',
+  'officerssaber':'Longsword',
+  'longswordorshortsword':'Longsword',
+  'shortswordshield':'Shortsword',
+  'chainmaillongswordorshortswordshield':'Chainmail',
+  'wandoffirebolt':'Wand of Fire Bolt',
+  'goldenrapier':'Golden Rapier',
+  'gunstockwarclub':'Gunstock War Club',
+  'axepistol':'Axe Pistol',
+  'fergussonrifle':'Ferguson Rifle',
+  'fergusonrifle':'Ferguson Rifle',
+  'kentuckyrifle':'Kentucky Rifle',
+  'basickit':'Basic Kit',
+  'coffeekit':'Coffee Kit',
+  'teamkit':'Tea Kit',
+  'teakit':'Tea Kit',
+  'campingkit':'Camping Kit',
+  'thieveskit':'Thieve\'s Kit',
+  'thiefkit':'Thieve\'s Kit',
+  'clerickit':'Cleric Kit',
+  'sorcererskit':'Sorcerer\'s Kit',
+  'entertainmentkit':'Entertainment Kit',
+  'eldritchcultistkit':'Eldritch Cultist Kit',
+  'demonicultistkit':'Demonic Cultist Kit',
+  'cultistkit':'Eldritch Cultist Kit',
+  'voodoodoll':'Voodoo Doll',
+  'obsidianmirror':'Obsidian Mirror',
+  'pocketwatch':'Pocket Watch',
+  'luckyrabbitsfoot':'Lucky Rabbit\'s Foot',
+  'falsefacesocietymask':'False Face Society Mask',
+  'falsefacemask':'False Face Society Mask',
+  'silvercross':'Silver Cross',
+  'scrollofexplosion':'Scroll of Explosion',
+  '3scrollsofexplosion':'Scroll of Explosion',
+  'dynamite':'Dynamite',
+  'smokebomb':'Smoke Bomb (×3)',
+  '3smokebombs':'Smoke Bomb (×3)',
+  'rumflask':'Rum Flask',
+  'bottleofwine':'Bottle of Wine',
+  '2wineglasses':'Bottle of Wine',
+  'wineglasses':'Bottle of Wine',
+  'boxinggloves':'Fighter\'s Headband',   // not in catalog; skip gracefully
+  'boxingtrophy':'Boxing Trophy',
+  'academydiploma':'Academy Diploma',
+  'journalofesotersicresearch':'Journal of Esoteric Research',
+  'journalofesotericresearch':'Journal of Esoteric Research',
+  'receiptofshipsale':'Pocket Watch',      // not in catalog; closest misc
+  'americanuniform':'American Uniform',
+  'uniform':'American Uniform',
+  'tricornhat':'Tricorn Hat',
+  'gentlemansgloves':'Gentleman\'s Gloves',
+  'officersgloves':'Officer\'s Gloves',
+  'gloves':'Gentleman\'s Gloves',
+  'gentlemansdominomask':'Gentleman\'s Domino Mask',
+  'dominomask':'Gentleman\'s Domino Mask',
+  'tie':'Gentleman\'s Tie',
+  'gentlemantie':'Gentleman\'s Tie',
+  'gentlemanstie':'Gentleman\'s Tie',
+  'bearspiritorarmor':'Bear Spirit Armor',
+  'bearspiriarmor':'Bear Spirit Armor',
+  'bearspirtarmor':'Bear Spirit Armor',
+  'bearspiritsarmor':'Bear Spirit Armor',
+  'bearspirits':'Bear Spirit Armor',
+  'bearspiritarmor':'Bear Spirit Armor',
+  'shortsword':'Shortsword',
+  'longsword':'Longsword',
+  'shield':'Shield',
+  'chainmail':'Chainmail',
+  'club':'Club',
+  'axe':'Handaxe',
+  'dagger':'Dagger',
+  // Coin aliases
+  '1eagle':'1 Eagle Coin',
+  '5eagles':'1 Eagle Coin',               // handled with qty
+  '1halfeagle':'1 Half Eagle Coin',
+  '1quartereagle':'1 Quarter Eagle Coin',
+  'silverhalfdollar':'Silver Half Dollar',
+  'uncommongem':'Uncommon Gem (~$2)',
+  'uncommongem2':'Uncommon Gem (~$2)',
+  'rubyshard':'Ruby Shards ($3)',
+  'rubyshard3':'Ruby Shards ($3)',
+  '3worthofrubyshards':'Ruby Shards ($3)',
+  'pokerschips':'Poker Chips (2 eagles)',
+  '2eaglesofpokerchips':'Poker Chips (2 eagles)',
+  '1eagle2eaglesofpokerchips':'Poker Chips (2 eagles)',
+  'pistolrounds10':'Pistol Rounds (10)',
+  '10pistolrounds':'Pistol Rounds (10)',
+  '40rounds':'Pistol Rounds (10)',        // closest; 4x qty
+  '20rounds':'Rifle Rounds (20)',
+  'riflerounds20':'Rifle Rounds (20)',
+};
+
+// Parse an equip/coin string into [{item, qty}] using catalog + aliases
+function parseEquipString(str){
+  if(!str||str.toLowerCase()==='none'||str.toLowerCase()==='empty') return [];
+  const results=[];
+  // Split on commas, "+", "and", "or" (pick first option for "or")
+  const parts=str.split(/,|(?:\s+\+\s+)/);
+  parts.forEach(part=>{
+    part=part.trim();
+    if(!part) return;
+    // Handle "or" — just take the first option
+    const orParts=part.split(/\s+or\s+/i);
+    const token=orParts[0].trim();
+
+    // Detect leading quantity like "2 Queen Anns" or "3 scrolls of explosion" or "40 rounds"
+    let qty=1;
+    let text=token;
+    const qtyMatch=token.match(/^(\d+)\s+(.+)$/);
+    if(qtyMatch){
+      qty=parseInt(qtyMatch[1]);
+      text=qtyMatch[2];
+    }
+    // Special override: "5 eagles" coin = 5× Eagle Coin
+    if(/5\s*eagles/i.test(token)){results.push({item:'1 Eagle Coin',qty:5});return;}
+    if(/1\s*eagle\s*\+\s*2\s*eagles\s*of\s*poker/i.test(token)){
+      results.push({item:'1 Eagle Coin',qty:1});
+      results.push({item:'Poker Chips (2 eagles)',qty:1});
+      return;
+    }
+    if(/40\s*rounds/i.test(token)){results.push({item:'Pistol Rounds (10)',qty:4});return;}
+    if(/\$3\s*worth\s*of\s*ruby/i.test(token)){results.push({item:'Ruby Shards ($3)',qty:1});return;}
+    if(/3\s*scrolls?\s*of\s*explosion/i.test(token)){results.push({item:'Scroll of Explosion',qty:3});return;}
+    if(/3\s*smoke\s*bombs?/i.test(token)){results.push({item:'Smoke Bomb (×3)',qty:1});return;}
+    if(/receipt\s*of\s*ship\s*sale/i.test(token)){return;} // not in catalog, skip
+
+    const key=normItem(text);
+    // Try direct catalog match
+    if(ITEM_LOOKUP[key]){results.push({item:ITEM_LOOKUP[key],qty});return;}
+    // Try aliases
+    if(EQUIP_ALIASES[key]){results.push({item:EQUIP_ALIASES[key],qty});return;}
+    // Try partial match against catalog
+    const found=Object.keys(ITEM_LOOKUP).find(k=>k.includes(key)||key.includes(k));
+    if(found){results.push({item:ITEM_LOOKUP[found],qty});return;}
+    // Give up — store as-is with a custom label so it still shows in inventory
+    if(text.length>1) results.push({item:text,qty});
+  });
+  return results;
+}
+
+// Get all inventory items granted by the current background
+function bgInventoryItems(){
+  if(!S.background) return [];
+  const bg=BACKGROUNDS.find(b=>b.name===S.background);
+  if(!bg) return [];
+  const items=[...parseEquipString(bg.equip),...parseEquipString(bg.coin)];
+  return items;
+}
+
+// Apply background items to inventory (called on selection)
+function applyBgInventory(bgName){
+  const bg=BACKGROUNDS.find(b=>b.name===bgName);
+  if(!bg) return;
+  [...parseEquipString(bg.equip),...parseEquipString(bg.coin)].forEach(({item,qty})=>{
+    S.inventory[item]=(S.inventory[item]||0)+qty;
+  });
+}
+
+// Remove background items from inventory (called on deselection)
+function removeBgInventory(bgName){
+  const bg=BACKGROUNDS.find(b=>b.name===bgName);
+  if(!bg) return;
+  [...parseEquipString(bg.equip),...parseEquipString(bg.coin)].forEach(({item,qty})=>{
+    const cur=S.inventory[item]||0;
+    const next=cur-qty;
+    if(next<=0) delete S.inventory[item];
+    else S.inventory[item]=next;
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+//  BACKGROUND BANE → BOON DOMAIN RESTRICTIONS
+// ─────────────────────────────────────────────────────────
+
+// Returns a Set of domain names the current background banes block from boon selection
+function getBanedBoonDomains(){
+  const blocked=new Set();
+  if(!S.background) return blocked;
+  const bg=BACKGROUNDS.find(b=>b.name===S.background);
+  if(!bg) return blocked;
+  bg.banes.forEach(bane=>{
+    const bl=bane.toLowerCase();
+    // "No Shortcuts: May only take boons from the Martial Domain"
+    if(/may only take boons from the (\w+) domain/i.test(bane)){
+      const allowed=bane.match(/may only take boons from the (\w+) domain/i)[1];
+      ['Martial','Mutant','Manipulator','Mage'].forEach(d=>{
+        if(d.toLowerCase()!==allowed.toLowerCase()) blocked.add(d);
+      });
+    }
+    // "Physically Inept: Cannot take levels in Martial or Mutant Domains"
+    // "Sword and Sorcery: Cannot take levels as Mutant or Manipulator"
+    // "Purity of God: Cannot take levels in Mutant or Manipulator Domains"
+    if(/cannot take (?:levels? in|levels? as) (.+?)(?:domain|$)/i.test(bane)){
+      const match=bane.match(/cannot take (?:levels? in|levels? as) (.+?)(?:\s*domains?\.?|$)/i);
+      if(match){
+        match[1].split(/\s+or\s+|\s+and\s+|,\s*/i).forEach(d=>{
+          const dn=d.trim().replace(/\s*domains?\.?$/i,'');
+          ['Martial','Mutant','Manipulator','Mage'].forEach(dom=>{
+            if(dom.toLowerCase()===dn.toLowerCase()) blocked.add(dom);
+          });
+        });
+      }
+    }
+  });
+  return blocked;
+}
+
+// ─────────────────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────────────────
+const S={
+  name:"", level:1, domain:"", secondaryDomain:"", origin:null,
+  stats:{phys:0,ment:0,pers:0},
+  profs:new Set(), background:null, boons:new Set(), inventory:{}
+};
+
+// ─────────────────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────────────────
+function totalPts(lv){return lv>=8?12:lv>=4?11:10}
+function maxPts(lv){lv=lv||S.level;return lv>=8?8:lv>=4?7:6}
+function statBonus(v){return v-3}
+function fmtB(b){return(b>=0?"+":"")+b}
+function profBonus(lv){return lv>=7?5:lv>=5?4:lv>=3?3:2}
+function startBoons(lv){return Math.min(10,2+Math.max(0,lv-1))}
+function startProfs(lv){let p=4;[2,4,6,8].forEach(l=>{if(lv>=l)p++});return p}
+
+// ─────────────────────────────────────────────────────────
+//  TAB NAVIGATION
+// ─────────────────────────────────────────────────────────
+let curTab=0;
+function goTo(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.step-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i===n);
+    b.classList.toggle('done',i<n);
+  });
+  curTab=n;
+  if(n===0) renderStats();
+  if(n===1) renderSkills();
+  if(n===2) renderDomainSelects();
+  if(n===3) renderOrigins();
+  if(n===5) renderBoons();
+  if(n===7) renderInventory();
+  if(n===8) renderSheet();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 0 — IDENTITY
+// ─────────────────────────────────────────────────────────
+function onLevelChange(){
+  S.level=+document.getElementById('charLevel').value;
+  document.getElementById('profMax').textContent=startProfs(S.level);
+  document.getElementById('boonMax').textContent=startBoons(S.level);
+  const cap=maxPts(S.level);
+  ['phys','ment','pers'].forEach(k=>{if(S.stats[k]>cap)S.stats[k]=cap;});
+  if(curTab===0) renderStats();
+}
+// Which stat bonus a domain needs (+1 means the stat value must be ≥ 4, i.e. statBonus ≥ 1)
+const DOMAIN_REQ={Martial:'phys',Mutant:'phys',Manipulator:'ment',Mage:'pers'};
+const DOMAIN_REQ_LABEL={Martial:'Physicality +1',Mutant:'Physicality +1',Manipulator:'Mentality +1',Mage:'Personality +1'};
+const ALL_DOMAINS=[
+  {v:'Martial',   label:'Martial — Physicality-based combat'},
+  {v:'Mutant',    label:'Mutant — Physicality-based transformation'},
+  {v:'Manipulator',label:'Manipulator — Mentality-based psychic'},
+  {v:'Mage',      label:'Mage — Personality-based magic'},
+];
+function domainUnlocked(d){
+  const req=DOMAIN_REQ[d];
+  return req ? statBonus(S.stats[req])>=1 : true;
+}
+function renderDomainSelects(){
+  const selA=document.getElementById('domainA');
+  const selB=document.getElementById('domainB');
+  const primaryVal=S.domain;
+  const secondaryVal=S.secondaryDomain;
+
+  // Build primary options
+  selA.innerHTML='<option value="">— Select Domain —</option>';
+  ALL_DOMAINS.forEach(({v,label})=>{
+    const unlocked=domainUnlocked(v);
+    const opt=document.createElement('option');
+    opt.value=unlocked?v:'';
+    opt.textContent=unlocked?label:`${v} (requires ${DOMAIN_REQ_LABEL[v]})`;
+    opt.disabled=!unlocked;
+    if(unlocked&&v===primaryVal) opt.selected=true;
+    selA.appendChild(opt);
+  });
+
+  // Build secondary options (exclude primary domain)
+  selB.innerHTML='<option value="">— None —</option>';
+  ALL_DOMAINS.forEach(({v,label})=>{
+    if(v===S.domain) return; // exclude primary
+    const unlocked=domainUnlocked(v);
+    const opt=document.createElement('option');
+    opt.value=unlocked?v:'';
+    opt.textContent=unlocked?v:`${v} (requires ${DOMAIN_REQ_LABEL[v]})`;
+    opt.disabled=!unlocked;
+    if(unlocked&&v===secondaryVal) opt.selected=true;
+    selB.appendChild(opt);
+  });
+
+  updateDomainNotice();
+}
+function updateDomainNotice(){
+  const el=document.getElementById('domainNotice');
+  if(!el) return;
+  const locked=ALL_DOMAINS.filter(({v})=>!domainUnlocked(v));
+  if(locked.length===0){
+    el.innerHTML='<div class="notice notice-info">All domains are available with your current stats.</div>';
+  } else {
+    const msgs=locked.map(({v})=>`<strong>${v}</strong> requires ${DOMAIN_REQ_LABEL[v]}`).join(' · ');
+    el.innerHTML=`<div class="notice notice-warn">⚠ ${msgs}. Return to Stats to allocate points.</div>`;
+  }
+}
+function onDomainChange(){
+  const a=document.getElementById('domainA').value;
+  const b=document.getElementById('domainB').value;
+  S.domain=a;
+  S.secondaryDomain=b;
+  // Rebuild secondary to exclude new primary
+  renderDomainSelects();
+  renderBG();
+  if(curTab===5) renderBoons();
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 1 — ORIGINS
+// ─────────────────────────────────────────────────────────
+function renderOrigins(){
+  const g=document.getElementById('originGrid');
+  g.innerHTML='';
+  ORIGINS.forEach(o=>{
+    const d=document.createElement('div');
+    d.className='card'+(S.origin===o.name?' selected':'');
+    d.innerHTML=`
+      <div class="card-name">${o.name} Origin</div>
+      <div class="card-desc">${o.desc}</div>
+      <div class="card-bonus">${o.bonus}</div>
+      <div class="card-tags">${o.tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('')}</div>
+      <div class="card-capstone"><strong>Lv 10 Capstone</strong>${o.capstone}</div>`;
+    d.addEventListener('click',()=>{
+      S.origin=o.name;
+      // Clear background if origin incompatible
+      if(S.background){
+        const bg=BACKGROUNDS.find(b=>b.name===S.background);
+        if(bg){const ro=bgOrigins(bg);if(ro.length&&!ro.includes(o.name))S.background=null;}
+      }
+      renderOrigins();
+      renderBG();
+    });
+    g.appendChild(d);
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 2 — STATS  (completely self-contained render)
+// ─────────────────────────────────────────────────────────
+function renderStats(){
+  const total=totalPts(S.level);
+  const used=S.stats.phys+S.stats.ment+S.stats.pers;
+  const rem=total-used;
+  const pb=statBonus; // alias
+
+  const pClass=rem===0?'spent':rem<0?'over':'';
+  const pText=rem===0?`<span class="pts-num">✓</span> All ${total} points spent!`
+    :rem<0?`<span class="pts-num">${rem}</span> over budget`
+    :`<span class="pts-num">${rem}</span> points remaining of ${total}`;
+
+  const rows=[
+    {key:'phys',label:'Physicality',hint:'Strength, agility, poison resistance',extra:`HP: ${10+statBonus(S.stats.phys)+S.level}`},
+    {key:'ment',label:'Mentality',  hint:'Intelligence, wisdom, psychic aptitude',extra:`PP: ${Math.max(0,S.level+statBonus(S.stats.ment))}`},
+    {key:'pers',label:'Personality',hint:'Willpower, charisma, magical aptitude',extra:`MP: ${Math.max(0,S.level+statBonus(S.stats.pers))}`},
+  ];
+
+  let html=`<div class="stat-box">
+    <div class="pts-bar ${pClass}">${pText}</div>`;
+
+  rows.forEach(({key,label,hint,extra})=>{
+    const v=S.stats[key];
+    const b=statBonus(v);
+    const bCol=b>0?'color:var(--teal)':b<0?'color:var(--red)':'color:#aaa';
+    const minDis=(v<=0)?'disabled':'';
+    const plusDis=(v>=maxPts(S.level)||rem<=0)?'disabled':'';
+    html+=`
+    <div class="stat-row">
+      <div class="stat-label-wrap">
+        <div class="stat-label">${label}</div>
+        <div class="stat-hint">${hint}</div>
+      </div>
+      <div class="stat-val">${v}</div>
+      <div class="stat-bonus-disp" style="${bCol}">${fmtB(b)}</div>
+      <div class="stat-extra">${extra}</div>
+      <div class="stat-btn-group">
+        <button type="button" class="stat-btn minus" ${minDis} onclick="adjStat('${key}',-1)">−</button>
+        <button type="button" class="stat-btn" ${plusDis} onclick="adjStat('${key}',1)">+</button>
+      </div>
+    </div>`;
+  });
+  html+='</div>';
+
+  const physB=statBonus(S.stats.phys);
+  const mentB=statBonus(S.stats.ment);
+  const persB=statBonus(S.stats.pers);
+  const lv=S.level;
+  html+=`<div class="derived-grid">
+    <div class="derived-card"><div class="dc-label">Max HP</div><div class="dc-val">${Math.max(7,10+physB+lv)}</div><div class="dc-sub">10 + Physicality + Level</div></div>
+    <div class="derived-card"><div class="dc-label">Dodge</div><div class="dc-val">1d20${fmtB(physB)}</div><div class="dc-sub">1d20 + Physicality</div></div>
+    <div class="derived-card"><div class="dc-label">Prof. Bonus</div><div class="dc-val">${fmtB(profBonus(lv))}</div><div class="dc-sub">Level ${lv}</div></div>
+    <div class="derived-card"><div class="dc-label">Initiative</div><div class="dc-val">1d20${fmtB(physB)}</div><div class="dc-sub">1d20 + Physicality</div></div>
+    <div class="derived-card"><div class="dc-label">Psychic Pts</div><div class="dc-val">${Math.max(0,lv+mentB)}</div><div class="dc-sub">Lv + Mentality</div></div>
+    <div class="derived-card"><div class="dc-label">Mana Pts</div><div class="dc-val">${Math.max(0,lv+persB)}</div><div class="dc-sub">Lv + Personality</div></div>
+  </div>`;
+
+  document.getElementById('statUI').innerHTML=html;
+}
+
+function adjStat(key,delta){
+  const v=S.stats[key]+delta;
+  const used=S.stats.phys+S.stats.ment+S.stats.pers;
+  const total=totalPts(S.level);
+  if(v<0||v>maxPts(S.level)) return;
+  if(delta>0&&used>=total) return;
+  S.stats[key]=v;
+  renderStats();
+  // If a previously-selected domain is now locked out, clear it
+  if(S.domain&&!domainUnlocked(S.domain)) S.domain='';
+  if(S.secondaryDomain&&!domainUnlocked(S.secondaryDomain)) S.secondaryDomain='';
+  // Refresh domain selects if on that tab, or if they exist
+  if(document.getElementById('domainA')) renderDomainSelects();
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 3 — SKILLS
+// ─────────────────────────────────────────────────────────
+function renderSkills(){
+  const max=startProfs(S.level);
+  document.getElementById('profMax').textContent=max;
+  document.getElementById('profCount').textContent=S.profs.size;
+  const secs=[
+    {key:'phys',label:'⚔ Physicality Skills'},
+    {key:'pers',label:'🎭 Personality Skills'},
+    {key:'ment',label:'🧠 Mentality Skills'},
+  ];
+  let html='';
+  secs.forEach(({key,label})=>{
+    html+=`<div class="skill-sec-title">${label}</div><div class="skill-grid">`;
+    SKILLS[key].forEach(sk=>{
+      const on=S.profs.has(sk.n);
+      html+=`<div class="skill-chip${on?' on':''}" onclick="toggleProf('${sk.n.replace(/'/g,"\\'")}')">
+        ${sk.n}<span class="sk-stat">${key.toUpperCase()}</span></div>`;
+    });
+    html+='</div>';
+  });
+  document.getElementById('skillsUI').innerHTML=html;
+}
+function toggleProf(name){
+  const max=startProfs(S.level);
+  if(S.profs.has(name)){S.profs.delete(name);}
+  else{if(S.profs.size>=max)return;S.profs.add(name);}
+  renderSkills();
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 4 — BACKGROUND
+// ─────────────────────────────────────────────────────────
+function bgOrigins(bg){
+  const req=bg.req;
+  if(/any origin/i.test(req)) return [];
+  // "Esoteric" in a requirement is labeled "Esoteric (Any)" and does NOT restrict
+  // the player to a specific origin — it just flags the background as compatible
+  // with esoteric-flavored builds regardless of chosen origin.
+  return ['Animist','Demonic','Divine','Eldritch','Voodoo'].filter(o=>req.includes(o));
+}
+function bgDomains(bg){
+  const r=bg.req.toLowerCase();
+  const d=[];
+  if(r.includes('martial')) d.push('Martial');
+  if(r.includes('mutant')||r.includes('mutation')) d.push('Mutant');
+  if(r.includes('manipulator')) d.push('Manipulator');
+  if(r.includes('mage')) d.push('Mage');
+  return d;
+}
+// Determine whether a background's domain requirements are met by the
+// player's currently chosen domains. A background's boon-domain requirement
+// (e.g. "1 boon: Mutation Domain") is satisfiable as long as that domain is
+// one of the player's chosen domains — Primary or Secondary. It does NOT need
+// to be the Primary domain specifically.
+function bgDomainStatus(bg){
+  const chosen=[S.domain,S.secondaryDomain].filter(Boolean);
+  const hasDom=chosen.length>0;
+  const reqD=bgDomains(bg); // domains required by this background's boon prereqs (always includes bg.domain)
+  const missing=reqD.filter(d=>!chosen.includes(d));
+  const ok=!hasDom||missing.length===0;
+  return {chosen,hasDom,reqD,missing,ok};
+}
+function renderBG(){
+  const filter=document.getElementById('bgFilter')?document.getElementById('bgFilter').value:'all';
+  const g=document.getElementById('bgGrid');
+  if(!g) return;
+  g.innerHTML='';
+  const chosen=[S.domain,S.secondaryDomain].filter(Boolean);
+  const hasDom=chosen.length>0;
+
+  BACKGROUNDS.filter(b=>{
+    if(filter!=='all'&&b.domain!==filter) return false;
+    if(filter==='all'){
+      const reqO=bgOrigins(b);
+      const domOk=bgDomainStatus(b).ok;
+      const origOk=reqO.length===0||!S.origin||reqO.includes(S.origin);
+      return domOk&&origOk;
+    }
+    return true;
+  }).forEach(bg=>{
+    const reqO=bgOrigins(bg);
+    const domStatus=bgDomainStatus(bg);
+    const domOk=domStatus.ok;
+    const origOk=reqO.length===0||!S.origin||reqO.includes(S.origin);
+    const selectable=domOk&&origOk;
+    const isSel=S.background===bg.name;
+
+    const isPrim=bg.domain===S.domain;
+    const isSec=bg.domain===S.secondaryDomain;
+    const badge=hasDom&&(isPrim||isSec)?`<span class="badge ${isPrim?'badge-p':'badge-s'}">${isPrim?'Primary':'Secondary'}</span>`:'';
+
+    let lockMsg='';
+    if(!domOk) lockMsg=`<div class="lock-msg">⛔ Requires boons from: ${domStatus.missing.join(', ')}</div>`;
+    else if(!origOk&&S.origin) lockMsg=`<div class="lock-msg">⛔ Requires ${reqO.join(' or ')} origin</div>`;
+
+    const flavor=BACKGROUND_FLAVOR[bg.name]||[];
+    const d=document.createElement('div');
+    d.className='card'+(isSel?' selected':'')+(selectable?'':' locked');
+    d.innerHTML=`
+      <div class="card-name">${bg.name} ${badge} <span class="badge badge-d">${bg.domain}</span></div>
+      <div class="card-desc" style="font-size:0.78rem;color:#aaa;margin-bottom:0.3rem">Req: ${bg.req}</div>
+      <div class="card-desc">${bg.boons.length} boon${bg.boons.length!==1?'s':''} · ${bg.banes.length} bane${bg.banes.length!==1?'s':''}</div>
+      ${lockMsg}
+      <div class="bg-detail">
+        ${flavor.length?`<div class="bg-flavor">${flavor.map(p=>`<p>${p}</p>`).join('')}</div>`:''}
+        ${bg.boons.map(b=>`<div class="boon-item">✦ ${b}</div>`).join('')}
+        ${bg.banes.map(b=>`<div class="bane-item">⚠ ${b}</div>`).join('')}
+        ${bg.equip?`<div class="dl">Equipment</div><div style="font-size:0.85rem;color:#5a4030">${bg.equip}</div>`:''}
+        ${bg.coin?`<div class="dl">Coin</div><div style="font-size:0.85rem;color:#5a4030">${bg.coin}</div>`:''}
+        ${bg.lang?`<div class="dl">Language</div><div style="font-size:0.85rem;color:#5a4030">${bg.lang}</div>`:''}
+        <div style="margin-top:0.5rem;font-size:0.75rem;color:#aaa;font-style:italic">Click to deselect</div>
+      </div>`;
+    if(selectable){
+      d.addEventListener('click',()=>{
+        if(S.background===bg.name){
+          // Deselect: remove this background's items from inventory
+          removeBgInventory(bg.name);
+          S.background=null;
+        } else {
+          // Deselect previous background first
+          if(S.background) removeBgInventory(S.background);
+          S.background=bg.name;
+          applyBgInventory(bg.name);
+          // Remove any manually-selected boons now banned by new background
+          const banned=getBanedBoonDomains();
+          if(banned.size>0){
+            S.boons.forEach(key=>{
+              const domKey=key.split(':')[0];
+              const domName=domKey.replace(' Domain','');
+              if(banned.has(domName)) S.boons.delete(key);
+            });
+          }
+        }
+        renderBG();
+      });
+    }
+    g.appendChild(d);
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 5 — BOONS
+// ─────────────────────────────────────────────────────────
+
+// Map origin names to the boon key they grant for free
+const ORIGIN_FREE_BOONS={
+  "Animist":  "Mutant Domain:Bestial Face ★ (Required)",
+  "Eldritch": "Mutant Domain:Extra Appendage ★ (Required)",
+  "Voodoo":   "Mage Domain:Curse of Breaking ★ (Required)",
+};
+
+function getFreeBoons(){
+  const free=new Set();
+  if(S.origin&&ORIGIN_FREE_BOONS[S.origin]) free.add(ORIGIN_FREE_BOONS[S.origin]);
+  return free;
+}
+
+// ─────────────────────────────────────────────────────────
+//  BOON PREREQUISITE CHECKER
+// ─────────────────────────────────────────────────────────
+
+// Given a boon's description and the domKey it lives in, return
+// { met: bool, missing: string[] } where missing is human-readable prereq names.
+function boonPrereqsMet(b, domKey, freeBoons){
+  const d = b.d;
+
+  // Pull the "Requires X" clause from the start of the description
+  const m = d.match(/^Requires\s+([^.]+)\./i);
+  if(!m) return {met:true, missing:[]};
+
+  const raw = m[1].trim();
+
+  // Skip non-boon requirements (level gates, equipment, environmental)
+  if(/^lv\s*\d+$/i.test(raw)) return {met:true, missing:[]};
+  if(/lit flame/i.test(raw)) return {met:true, missing:[]};
+  if(/^(?:two|at least two)\s+(?:extra\s+)?appendages?$/i.test(raw)){
+    // Requires Too Many Appendages (gives extra appendages) to be selected
+    const prereqKey = domKey + ':Too Many Appendages';
+    const met = S.boons.has(prereqKey)||freeBoons.has(prereqKey);
+    return {met, missing: met?[]:['Too Many Appendages']};
+  }
+  if(/^1 boon from the Voodoo Subdomain$/i.test(raw)){
+    // Any boon from Mage Domain Voodoo subdomain
+    const hasVoodoo = [...S.boons].some(k=>k.startsWith('Mage Domain:')&&!k.includes('★')&&
+      Object.values(BOONS['Mage Domain'].subdomains).some((arr,_,__)=>
+        arr===BOONS['Mage Domain'].subdomains['Voodoo (Requires Demonic/Esoteric/Voodoo)']&&arr.some(bv=>k===('Mage Domain:'+bv.n))
+      )
+    ) || [...freeBoons].some(k=>k.startsWith('Mage Domain:')&&
+      BOONS['Mage Domain'].subdomains['Voodoo (Requires Demonic/Esoteric/Voodoo)'].some(bv=>k===('Mage Domain:'+bv.n))
+    );
+    return {met:hasVoodoo, missing:hasVoodoo?[]:['any Voodoo Subdomain boon']};
+  }
+
+  // Strip "or a 10-pound weapon" / "or a X" suffixes that aren't boon names
+  // Keep only the boon-name parts — filter out clauses that mention weights/items
+  const cleanRaw = raw.replace(/\s+or\s+a\s+[^,]+?(?=\s*$|\s+and)/gi, '');
+
+  // Split on "and" → all must be met; within each part, split on "or" → any one suffices
+  const andParts = cleanRaw.split(/\s+and\s+/i);
+  const missing = [];
+
+  for(const andPart of andParts){
+    const orNames = andPart.split(/\s+or\s+/i).map(s=>s.trim()).filter(Boolean);
+    // Filter out non-boon fragments (level refs, weights, etc.)
+    const boonNames = orNames.filter(n=>!/^lv\s*\d+$/i.test(n)&&!/^\d+[-\s]pound/i.test(n)&&n.length>1);
+    if(!boonNames.length) continue;
+
+    // Check if ANY of the or-alternatives is selected in any domain
+    const anyMet = boonNames.some(name=>{
+      // Search all domains for a boon whose name matches (case-insensitive, ignoring ★ suffix)
+      for(const [dk, dd] of Object.entries(BOONS)){
+        for(const arr of Object.values(dd.subdomains)){
+          for(const bv of arr){
+            const cleanN = bv.n.replace(/\s*★[^,]*/,'').trim();
+            if(cleanN.toLowerCase()===name.toLowerCase()){
+              const k=dk+':'+bv.n;
+              if(S.boons.has(k)||freeBoons.has(k)) return true;
+            }
+          }
+        }
+      }
+      return false;
+    });
+
+    if(!anyMet) missing.push(boonNames.join(' or '));
+  }
+
+  return {met: missing.length===0, missing};
+}
+
+// Recursively remove boons that depended on a just-removed boon key
+function removeDependentBoons(removedKey, freeBoons){
+  const removedName=removedKey.split(':').slice(1).join(':').replace(/\s*★[^,]*/,'').trim();
+  for(const [domKey,data] of Object.entries(BOONS)){
+    for(const arr of Object.values(data.subdomains)){
+      for(const b of arr){
+        const k=domKey+':'+b.n;
+        if(!S.boons.has(k)) continue;
+        const prereq=boonPrereqsMet(b, domKey, freeBoons);
+        if(!prereq.met){
+          S.boons.delete(k);
+          removeDependentBoons(k, freeBoons); // recurse
+        }
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+//  BACKGROUND BOON-REQUIREMENT PARSER
+//  Backgrounds list a boon prerequisite (e.g. "1 boon: Martial Sharpshooter",
+//  "2 boons: Manipulator Domain", "1 boon: Mage Domain + 1 boon: Martial Domain",
+//  "knowing Explosive Bolt"). Domain eligibility is enforced on the Background
+//  page (via bgDomainStatus); the specific boon-count/subdomain/named-boon
+//  prerequisite is enforced here, on the Boons page, once the player is
+//  actually choosing boons.
+// ─────────────────────────────────────────────────────────
+const DOMAIN_WORD_MAP={martial:'Martial',mutant:'Mutant',mutation:'Mutant',manipulator:'Manipulator',mage:'Mage'};
+// Fuzzy name matching: req text is human-written shorthand and doesn't always
+// match internal keys exactly (e.g. "Hand-to-Hand" vs "Hand to Hand", "Extra
+// Limb" vs subdomain "Extra Limbs", "Bestial Face" naming the required BOON
+// inside the "Bestial Form" subdomain rather than the subdomain itself).
+function normName(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function stripPlural(s){return s.endsWith('s')?s.slice(0,-1):s;}
+function namesMatch(a,b){
+  const na=normName(a),nb=normName(b);
+  return na===nb||stripPlural(na)===stripPlural(nb);
+}
+function findBoonKeyByName(name){
+  for(const [domKey,data] of Object.entries(BOONS)){
+    for(const arr of Object.values(data.subdomains)){
+      for(const b of arr){
+        const clean=b.n.replace(/\s*★[^,]*/,'').trim();
+        if(namesMatch(clean,name)) return domKey+':'+b.n;
+      }
+    }
+  }
+  return null;
+}
+function allKeysInDomain(domKey){
+  const keys=[];
+  Object.values(BOONS[domKey]?.subdomains||{}).forEach(arr=>arr.forEach(b=>keys.push(domKey+':'+b.n)));
+  return keys;
+}
+// Resolve one "or"-alternative name within a domain to the boon key(s) that
+// satisfy it — either an entire subdomain's boons, or (if it names a specific
+// boon rather than a subdomain) just that one boon.
+function resolveNameToKeys(domKey,rawName){
+  const subsAvail=Object.keys(BOONS[domKey]?.subdomains||{});
+  const foundSub=subsAvail.find(k=>namesMatch(k.replace(/\s*\(.*/,'').trim(),rawName));
+  if(foundSub) return (BOONS[domKey].subdomains[foundSub]||[]).map(b=>domKey+':'+b.n);
+  const specific=findBoonKeyByName(rawName);
+  return specific?[specific]:[];
+}
+function parseBgReqClause(text){
+  text=text.trim();
+  let count=1;
+  let m=text.match(/^(\d+)\s*boons?:\s*/i);
+  if(m){count=parseInt(m[1],10);text=text.slice(m[0].length).trim();}
+  const km=text.match(/^knowing\s+(.+)$/i);
+  if(km){
+    const name=km[1].trim();
+    const key=findBoonKeyByName(name);
+    return {type:'specific',count:1,keys:key?[key]:[],label:`Knowing "${name}"`};
+  }
+
+  const dm=text.match(/^(martial|mutant|mutation|manipulator|mage)\b\s*(.*)$/i);
+  if(!dm) return {type:'unknown',count,keys:[],raw:text,label:text};
+
+  const domain=DOMAIN_WORD_MAP[dm[1].toLowerCase()];
+  const domKey=domain+' Domain';
+  let rest=dm[2].trim().replace(/\s*domain\s*$/i,'').trim();
+
+  if(rest===''){
+    return {type:'domain',count,domain,domKey,keys:allKeysInDomain(domKey),label:`${count} boon${count>1?'s':''} from ${domain} Domain`};
+  }
+  const subNames=rest.split(/\s+or\s+/i).map(s=>s.trim()).filter(Boolean);
+  const keys=[...new Set(subNames.flatMap(sn=>resolveNameToKeys(domKey,sn)))];
+  return {type:'subdomain',count,domain,domKey,label:`${count} boon${count>1?'s':''} from ${domain}: ${subNames.join(' or ')}`,keys};
+}
+function bgBoonClauses(bg){
+  const boonPart=bg.req.split(' · ')[0];
+  return boonPart.split(/\s*\+\s*/).map(parseBgReqClause);
+}
+function bgClauseStatus(clause, selectedKeys){
+  const keys=clause.keys||[];
+  const have=keys.filter(k=>selectedKeys.has(k)).length;
+  // If we couldn't resolve any matching boon at all, flag for manual review
+  // rather than silently failing the requirement.
+  const met=keys.length?have>=clause.count:null;
+  return {...clause, met, have};
+}
+function renderBgBoonRequirements(selectedKeys){
+  if(!S.background) return '';
+  const bg=BACKGROUNDS.find(b=>b.name===S.background);
+  if(!bg) return '';
+  const clauses=bgBoonClauses(bg).map(c=>bgClauseStatus(c,selectedKeys));
+  const allMet=clauses.every(c=>c.met!==false);
+  const rows=clauses.map(c=>{
+    const icon=c.met===true?'✅':c.met===false?'❌':'❔';
+    const countTxt=(c.type==='domain'||c.type==='subdomain')?` (${c.have}/${c.count})`:'';
+    return `<div style="font-size:0.85rem;padding:0.15rem 0">${icon} ${c.label}${countTxt}</div>`;
+  }).join('');
+  return `<div class="notice ${allMet?'notice-info':'notice-warn'}" style="margin-bottom:0.75rem">
+    <div style="font-weight:600;margin-bottom:0.25rem">${allMet?'✔':'⚠'} Background Requirement — ${bg.name}</div>
+    ${rows}
+  </div>`;
+}
+
+function renderBoons(){
+  const max=startBoons(S.level);
+  const freeBoons=getFreeBoons();
+  const banedDomains=getBanedBoonDomains();
+  // Count only manually-selected boons against the cap
+  document.getElementById('boonMax').textContent=max;
+  document.getElementById('boonCount').textContent=S.boons.size;
+  const chosen=[S.domain,S.secondaryDomain].filter(Boolean);
+  const hasDom=chosen.length>0;
+  const el=document.getElementById('boomsUI');
+  el.innerHTML='';
+
+  if(!hasDom){
+    el.innerHTML='<div class="notice notice-warn">⚠ Select a Primary Domain in Step 1 to unlock boons.</div>';
+    return;
+  }
+
+  const selectedKeys=new Set([...S.boons,...freeBoons]);
+  el.innerHTML+=renderBgBoonRequirements(selectedKeys);
+
+  Object.entries(BOONS).forEach(([domKey,data])=>{
+    const domName=domKey.replace(' Domain','');
+    const inChosen=chosen.includes(domName);
+    const baneLocked=banedDomains.has(domName);
+    const wrap=document.createElement('div');
+    wrap.className='boon-domain';
+
+    let domTitle=domKey;
+    if(!inChosen) domTitle+=` — Not Selected`;
+    else if(baneLocked) domTitle+=` — Restricted by Background Bane`;
+    let domHTML=`<div class="boon-dom-title${(!inChosen||baneLocked)?' locked-dom':''}">${domTitle}</div>`;
+    if(baneLocked){
+      domHTML+=`<div style="font-size:0.78rem;color:var(--red);padding:0.4rem 0.7rem;background:#fff8f8;border-bottom:1px solid var(--border);font-style:italic">⚠ Your background bane restricts boons from this domain.</div>`;
+    }
+    const ORIGIN_NAMES=['Animist','Demonic','Divine','Eldritch','Esoteric','Voodoo','Angelic'];
+    let domHasVisibleContent=false;
+
+    Object.entries(data.subdomains).forEach(([sub,boons])=>{
+      // Origin lock on subdomain — only apply if the requirement text contains actual origin names
+      const subReq=sub.match(/requires\s+([^)]+)/i);
+      let subOriginLocked=false;
+      let subReqOrigins=[];
+      if(subReq){
+        subReqOrigins=subReq[1].split('/').map(s=>s.trim()).filter(s=>ORIGIN_NAMES.some(o=>s.toLowerCase().includes(o.toLowerCase())));
+        if(subReqOrigins.length>0&&S.origin){
+          if(!subReqOrigins.some(a=>S.origin.toLowerCase().includes(a.toLowerCase()))) subOriginLocked=true;
+        }
+      }
+
+      // Hard-locked: entire subdomain is inaccessible — hide it completely
+      const hardLocked=!inChosen||subOriginLocked||baneLocked;
+      if(hardLocked) return;
+
+      // Find the required (★) boon key for this subdomain
+      const reqBoon=boons.find(b=>b.n.includes('★'));
+      const reqBoonKey=reqBoon?domKey+':'+reqBoon.n:null;
+      const reqUnlocked=!reqBoonKey||(S.boons.has(reqBoonKey)||freeBoons.has(reqBoonKey));
+
+      // Build list of boons to render for this subdomain
+      const visibleBoons=boons.filter(b=>{
+        const key=domKey+':'+b.n;
+        const isFree=freeBoons.has(key);
+        const on=isFree||S.boons.has(key);
+        const isRequired=b.n.includes('★');
+        // Always show: selected boons, free boons, the ★ required boon
+        if(on||isRequired) return true;
+        // Show non-required boons only once the ★ boon is unlocked
+        if(!reqUnlocked) return false;
+        // Hide boons whose own prereqs aren't met (and not already selected)
+        const prereq=boonPrereqsMet(b, domKey, freeBoons);
+        if(!prereq.met) return false;
+        return true;
+      });
+
+      if(!visibleBoons.length) return;
+      domHasVisibleContent=true;
+
+      domHTML+=`<div class="boon-sub-title">${sub}</div>`;
+
+      visibleBoons.forEach(b=>{
+        const key=domKey+':'+b.n;
+        const isFree=freeBoons.has(key);
+        const on=isFree||S.boons.has(key);
+        const softLocked=!on&&S.boons.size>=max;
+        const isRequired=b.n.includes('★');
+
+        const locked=softLocked;
+        const rowClass='boon-item-row'+(on?' boon-on':'')+(locked?' boon-locked':'');
+
+        domHTML+=`<div class="${rowClass}" data-key="${key}" data-free="${isFree}">
+          <div class="boon-check">${on?'✓':''}</div>
+          <div>
+            <div class="boon-name">${b.n}${isFree?' <span style="font-size:0.65rem;color:var(--gold);font-weight:700">(Free)</span>':''}${isRequired&&!reqUnlocked?' <span style="font-size:0.65rem;color:var(--rust-dim);font-weight:600">— select to unlock subdomain</span>':''}</div>
+            <div class="boon-desc">${b.d}</div>
+          </div>
+        </div>`;
+      });
+    });
+
+    // Only render the domain block if it has visible content, OR if it's a chosen domain that's bane-locked (so player sees the restriction)
+    if(!domHasVisibleContent&&!(inChosen&&baneLocked)) return;
+
+    wrap.innerHTML=domHTML;
+    // Attach click handlers — skip free boons and locked ones
+    wrap.querySelectorAll('.boon-item-row:not(.boon-locked)').forEach(row=>{
+      if(row.dataset.free==='true') return;
+      row.addEventListener('click',()=>{
+        const k=row.dataset.key;
+        if(S.boons.has(k)){
+          S.boons.delete(k);
+          // Cascade: remove any boons that required this one
+          removeDependentBoons(k, freeBoons);
+        } else {
+          if(S.boons.size>=max) return;
+          S.boons.add(k);
+        }
+        renderBoons();
+      });
+    });
+    el.appendChild(wrap);
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 7 — INVENTORY
+// ─────────────────────────────────────────────────────────
+function renderInventory(){
+  renderInvSlots();
+  renderCatalog('');
+}
+function renderInvSlots(){
+  const el=document.getElementById('invSlots');
+  const entries=Object.entries(S.inventory);
+  if(!entries.length){el.innerHTML='<span style="color:#aaa;font-size:0.88rem">No items yet.</span>';return;}
+  el.innerHTML=entries.map(([item,qty])=>`
+    <div class="inv-slot">
+      <span class="inv-slot-name">${item}</span>
+      <div class="qty-ctrl">
+        <button type="button" class="qty-btn" onclick="changeQty('${item.replace(/'/g,"\\'")}', -1)">−</button>
+        <span class="qty-num">${qty}</span>
+        <button type="button" class="qty-btn" onclick="changeQty('${item.replace(/'/g,"\\'")}', 1)">+</button>
+      </div>
+    </div>`).join('');
+}
+function changeQty(item,delta){
+  const n=(S.inventory[item]||0)+delta;
+  if(n<=0) delete S.inventory[item]; else S.inventory[item]=n;
+  renderInvSlots();
+  renderCatalog(document.getElementById('invSearch').value);
+}
+function renderCatalog(q){
+  const el=document.getElementById('invCatalog');
+  el.innerHTML='';
+  const search=(q||'').toLowerCase();
+  Object.entries(ITEMS).forEach(([cat,items])=>{
+    const filtered=items.filter(i=>i.toLowerCase().includes(search));
+    if(!filtered.length) return;
+    const sec=document.createElement('div');
+    sec.innerHTML=`<div class="cat-header">▾ ${cat}</div><div class="item-grid">${
+      filtered.map(item=>{
+        const qty=S.inventory[item]||0;
+        return `<div class="item-chip${qty>0?' has':''}" onclick="addItem('${item.replace(/'/g,"\\'")}')">
+          ${item}${qty>0?`<span class="item-qty">×${qty}</span>`:``}
+        </div>`;
+      }).join('')}</div>`;
+    el.appendChild(sec);
+  });
+}
+function addItem(item){
+  S.inventory[item]=(S.inventory[item]||0)+1;
+  renderInvSlots();
+  renderCatalog(document.getElementById('invSearch').value);
+}
+
+// ─────────────────────────────────────────────────────────
+//  STEP 8 — SHEET
+// ─────────────────────────────────────────────────────────
+function renderSheet(){
+  const physB=statBonus(S.stats.phys);
+  const mentB=statBonus(S.stats.ment);
+  const persB=statBonus(S.stats.pers);
+  const lv=S.level;
+  const pb=profBonus(lv);
+  const hp=Math.max(7,10+physB+lv);
+  const origData=ORIGINS.find(o=>o.name===S.origin);
+  const bgData=BACKGROUNDS.find(b=>b.name===S.background);
+  const profs=[...S.profs];
+  const boons=[...S.boons].map(k=>k.split(':').slice(1).join(':').replace(' ★ (Required)','').replace(' (Required)',''));
+  const domLine=[S.domain,S.secondaryDomain].filter(Boolean).join(' / ')||'—';
+  const inv=Object.entries(S.inventory);
+
+  document.getElementById('sheetDiv').innerHTML=`
+  <div class="sheet-wrap">
+    <div class="sheet-name">${S.name||'Unnamed Character'}</div>
+    <div class="sheet-sub">Level ${lv} · ${domLine} · ${S.origin?S.origin+' Origin':'No Origin'}</div>
+    <div class="sheet-cols">
+      <div>
+        <div class="sheet-sec-title">Core Statistics</div>
+        <div class="sheet-row"><span>Physicality</span><strong>${fmtB(physB)} (${S.stats.phys} pts)</strong></div>
+        <div class="sheet-row"><span>Mentality</span><strong>${fmtB(mentB)} (${S.stats.ment} pts)</strong></div>
+        <div class="sheet-row"><span>Personality</span><strong>${fmtB(persB)} (${S.stats.pers} pts)</strong></div>
+        <div class="sheet-sec-title">Derived Stats</div>
+        <div class="sheet-row"><span>Max HP</span><strong>${hp}</strong></div>
+        <div class="sheet-row"><span>Dodge</span><strong>1d20 ${fmtB(physB)}</strong></div>
+        <div class="sheet-row"><span>Proficiency</span><strong>${fmtB(pb)}</strong></div>
+        <div class="sheet-row"><span>Expertise</span><strong>+${lv}</strong></div>
+        <div class="sheet-row"><span>Move Speed</span><strong>30 ft</strong></div>
+        <div class="sheet-row"><span>Psychic Points</span><strong>${Math.max(0,lv+mentB)}</strong></div>
+        <div class="sheet-row"><span>Mana Points</span><strong>${Math.max(0,lv+persB)}</strong></div>
+        <div class="sheet-sec-title">Origin: ${S.origin||'—'}</div>
+        ${origData?`<div style="font-size:0.85rem;color:#5a4030;line-height:1.5">${origData.bonus}</div>`:'<div style="color:#aaa;font-size:0.85rem">None selected.</div>'}
+        <div class="sheet-sec-title">Background: ${S.background||'—'}</div>
+        ${bgData?`<div style="font-size:0.78rem;color:#aaa;margin-bottom:0.3rem">Req: ${bgData.req}</div>
+          ${bgData.boons.map(b=>`<div style="font-size:0.85rem;color:var(--teal);padding:0.15rem 0">✦ ${b}</div>`).join('')}
+          ${bgData.banes.length?bgData.banes.map(b=>`<div style="font-size:0.85rem;color:var(--red);padding:0.15rem 0">⚠ ${b}</div>`).join(''):''}
+          ${bgData.equip?`<div style="font-size:0.82rem;color:#5a4030;margin-top:0.3rem"><strong>Equip:</strong> ${bgData.equip}</div>`:''}
+          ${bgData.coin?`<div style="font-size:0.82rem;color:#5a4030"><strong>Coin:</strong> ${bgData.coin}</div>`:''}
+        `:'<div style="color:#aaa;font-size:0.85rem">None selected.</div>'}
+        <div class="sheet-sec-title">Inventory (${inv.length} items)</div>
+        ${inv.length?inv.map(([item,qty])=>`<div class="sheet-row"><span>${item}</span><strong>×${qty}</strong></div>`).join(''):'<div style="color:#aaa;font-size:0.85rem">None.</div>'}
+      </div>
+      <div>
+        <div class="sheet-sec-title">Proficiencies (${profs.length})</div>
+        <div class="sheet-pills">${profs.length?profs.map(p=>`<span class="sheet-pill sp-teal">${p}</span>`).join(''):'<span style="color:#aaa;font-size:0.85rem">None.</span>'}</div>
+        <div class="sheet-sec-title">Boons (${boons.length})</div>
+        <div class="sheet-pills">${boons.length?boons.map(b=>`<span class="sheet-pill sp-rust">${b}</span>`).join(''):'<span style="color:#aaa;font-size:0.85rem">None.</span>'}</div>
+        <div class="sheet-sec-title">Backstory</div>
+        ${['bs_past','bs_mot','bs_goal','bs_enemy','bs_ally','bs_notes'].map(id=>{
+          const el=document.getElementById(id);
+          const v=el?el.value:'';
+          if(!v) return '';
+          const labels={bs_past:'Past Events',bs_mot:'Motivation',bs_goal:'Goal',bs_enemy:'Enemy',bs_ally:'Ally',bs_notes:'Notes'};
+          return `<div style="margin-bottom:0.6rem"><div style="font-family:'Josefin Sans',sans-serif;font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#aaa;margin-bottom:0.2rem">${labels[id]}</div><div style="font-size:0.88rem;color:#5a4030;line-height:1.5">${v}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding-top:0.6rem;border-top:1px solid #eee;font-family:'Josefin Sans',sans-serif;font-size:0.58rem;color:#ccc;text-align:center;letter-spacing:0.15em;text-transform:uppercase">
+      4M: Martials · Mutants · Manipulators · Mages — Level ${lv} Character Sheet
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+//  SAVE AS PNG
+// ─────────────────────────────────────────────────────────
+function saveSheetPNG(){
+  const el=document.getElementById('sheetDiv');
+  if(!el||!el.firstElementChild){alert('Generate the sheet first.');return;}
+  const btn=event.currentTarget;
+  btn.textContent='Rendering…';
+  btn.disabled=true;
+  html2canvas(el.firstElementChild,{
+    scale:2,
+    backgroundColor:'#ffffff',
+    useCORS:true,
+    logging:false
+  }).then(canvas=>{
+    const a=document.createElement('a');
+    const name=(S.name||'character').replace(/[^a-z0-9_-]/gi,'_').toLowerCase();
+    a.download=`${name}_sheet.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    btn.textContent='🖼 Save as PNG';
+    btn.disabled=false;
+  }).catch(()=>{
+    btn.textContent='🖼 Save as PNG';
+    btn.disabled=false;
+    alert('PNG export failed. Try the Print option instead.');
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+//  SAVE AS JPG
+// ─────────────────────────────────────────────────────────
+function saveSheetJPG(){
+  const el=document.getElementById('sheetDiv');
+  if(!el||!el.firstElementChild){alert('Generate the sheet first.');return;}
+  const btn=event.currentTarget;
+  btn.textContent='Rendering…';
+  btn.disabled=true;
+  html2canvas(el.firstElementChild,{
+    scale:2,
+    backgroundColor:'#ffffff',
+    useCORS:true,
+    logging:false
+  }).then(canvas=>{
+    const a=document.createElement('a');
+    const name=(S.name||'character').replace(/[^a-z0-9_-]/gi,'_').toLowerCase();
+    a.download=`${name}_sheet.jpg`;
+    a.href=canvas.toDataURL('image/jpeg',0.92);
+    a.click();
+    btn.textContent='🖼 Save as JPG';
+    btn.disabled=false;
+  }).catch(()=>{
+    btn.textContent='🖼 Save as JPG';
+    btn.disabled=false;
+    alert('JPG export failed. Try the Print option instead.');
+  });
+}
+
+
+function saveSheetTXT(){
+  const physB=statBonus(S.stats.phys);
+  const mentB=statBonus(S.stats.ment);
+  const persB=statBonus(S.stats.pers);
+  const lv=S.level;
+  const pb=profBonus(lv);
+  const hp=Math.max(7,10+physB+lv);
+  const origData=ORIGINS.find(o=>o.name===S.origin);
+  const bgData=BACKGROUNDS.find(b=>b.name===S.background);
+  const profs=[...S.profs];
+  const boons=[...S.boons].map(k=>k.split(':').slice(1).join(':').replace(' ★ (Required)','').replace(' (Required)',''));
+  const freeBoonNames=[...getFreeBoons()].map(k=>k.split(':').slice(1).join(':').replace(' ★ (Required)','').replace(' (Required)',''));
+  const allBoons=[...new Set([...freeBoonNames,...boons])];
+  const domLine=[S.domain,S.secondaryDomain].filter(Boolean).join(' / ')||'—';
+  const inv=Object.entries(S.inventory);
+  const hr=(char,len)=>char.repeat(len);
+  const label=(s)=>s.toUpperCase();
+
+  const bs={};
+  ['bs_past','bs_mot','bs_goal','bs_enemy','bs_ally','bs_notes'].forEach(id=>{
+    const el=document.getElementById(id);
+    bs[id]=el?el.value:'';
+  });
+  const bsLabels={bs_past:'Past Events',bs_mot:'Motivation',bs_goal:'Goal',bs_enemy:'Enemy',bs_ally:'Ally',bs_notes:'Notes'};
+
+  const lines=[];
+  const W=56; // text width
+
+  const center=(s)=>{const pad=Math.max(0,Math.floor((W-s.length)/2));return ' '.repeat(pad)+s;};
+  const row=(a,b)=>{const gap=W-a.length-b.length;return a+' '.repeat(Math.max(1,gap))+b;};
+  const section=(title)=>{lines.push('');lines.push(label(title));lines.push(hr('-',W));};
+
+  lines.push(hr('=',W));
+  lines.push(center(S.name||'Unnamed Character'));
+  lines.push(center(`Level ${lv}  ·  ${domLine}  ·  ${S.origin?S.origin+' Origin':'No Origin'}`));
+  lines.push(hr('=',W));
+
+  section('Core Statistics');
+  lines.push(row('Physicality',`${fmtB(physB)} (${S.stats.phys} pts)`));
+  lines.push(row('Mentality',`${fmtB(mentB)} (${S.stats.ment} pts)`));
+  lines.push(row('Personality',`${fmtB(persB)} (${S.stats.pers} pts)`));
+
+  section('Derived Stats');
+  lines.push(row('Max HP',`${hp}`));
+  lines.push(row('Dodge',`1d20 ${fmtB(physB)}`));
+  lines.push(row('Proficiency Bonus',fmtB(pb)));
+  lines.push(row('Expertise',`+${lv}`));
+  lines.push(row('Move Speed','30 ft'));
+  lines.push(row('Psychic Points',`${Math.max(0,lv+mentB)}`));
+  lines.push(row('Mana Points',`${Math.max(0,lv+persB)}`));
+
+  section(`Origin: ${S.origin||'—'}`);
+  if(origData) lines.push(origData.bonus);
+  else lines.push('None selected.');
+
+  section(`Background: ${S.background||'—'}`);
+  if(bgData){
+    lines.push(`Req: ${bgData.req}`);
+    if(bgData.boons.length){lines.push('');bgData.boons.forEach(b=>lines.push(`  ✦ ${b}`));}
+    if(bgData.banes.length){lines.push('');bgData.banes.forEach(b=>lines.push(`  ⚠ ${b}`));}
+    if(bgData.equip){lines.push('');lines.push(`Equipment: ${bgData.equip}`);}
+    if(bgData.coin) lines.push(`Coin: ${bgData.coin}`);
+  } else {
+    lines.push('None selected.');
+  }
+
+  section(`Proficiencies (${profs.length})`);
+  if(profs.length) lines.push(profs.join(', '));
+  else lines.push('None.');
+
+  section(`Boons (${allBoons.length})`);
+  if(allBoons.length) allBoons.forEach(b=>lines.push(`  • ${b}`));
+  else lines.push('None.');
+
+  section(`Inventory (${inv.length} items)`);
+  if(inv.length) inv.forEach(([item,qty])=>lines.push(row(`  ${item}`,`×${qty}`)));
+  else lines.push('None.');
+
+  const bsEntries=Object.entries(bsLabels).filter(([id])=>bs[id]);
+  if(bsEntries.length){
+    section('Backstory');
+    bsEntries.forEach(([id,lbl])=>{
+      lines.push(`${lbl}:`);
+      lines.push(bs[id]);
+      lines.push('');
+    });
+  }
+
+  lines.push('');
+  lines.push(hr('=',W));
+  lines.push(center('4M: Martials · Mutants · Manipulators · Mages'));
+  lines.push(hr('=',W));
+
+  const txt=lines.join('\n');
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  const name=(S.name||'character').replace(/[^a-z0-9_-]/gi,'_').toLowerCase();
+  a.download=`${name}_sheet.txt`;
+  a.href=URL.createObjectURL(blob);
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ─────────────────────────────────────────────────────────
+//  SAVE / LOAD CHARACTERS
+// ─────────────────────────────────────────────────────────
+const CHAR_STORE_KEY='4m_saved_characters';
+const BS_IDS=['bs_past','bs_mot','bs_goal','bs_enemy','bs_ally','bs_notes'];
+
+function getCharStore(){
+  try{
+    const raw=localStorage.getItem(CHAR_STORE_KEY);
+    return raw?JSON.parse(raw):{};
+  }catch(e){return {};}
+}
+function setCharStore(store){
+  try{
+    localStorage.setItem(CHAR_STORE_KEY,JSON.stringify(store));
+    return true;
+  }catch(e){
+    charbarStatus('Could not save — storage may be full or blocked.',true);
+    return false;
+  }
+}
+function charbarStatus(msg,isErr){
+  const el=document.getElementById('charbarStatus');
+  if(!el) return;
+  el.textContent=msg;
+  el.style.color=isErr?'var(--red)':'var(--teal)';
+  if(msg) setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; },3500);
+}
+function serializeState(){
+  const bs={};
+  BS_IDS.forEach(id=>{
+    const el=document.getElementById(id);
+    bs[id]=el?el.value:'';
+  });
+  return {
+    name:S.name, level:S.level, domain:S.domain, secondaryDomain:S.secondaryDomain,
+    origin:S.origin, stats:{...S.stats}, profs:[...S.profs], background:S.background,
+    boons:[...S.boons], inventory:{...S.inventory}, backstory:bs,
+    savedAt:new Date().toISOString()
+  };
+}
+function applyState(data){
+  S.name=data.name||'';
+  S.level=data.level||1;
+  S.domain=data.domain||'';
+  S.secondaryDomain=data.secondaryDomain||'';
+  S.origin=data.origin||null;
+  S.stats={phys:0,ment:0,pers:0,...(data.stats||{})};
+  S.profs=new Set(data.profs||[]);
+  S.background=data.background||null;
+  S.boons=new Set(data.boons||[]);
+  S.inventory={...(data.inventory||{})};
+
+  const nameEl=document.getElementById('charName');
+  if(nameEl) nameEl.value=S.name;
+  const lvEl=document.getElementById('charLevel');
+  if(lvEl) lvEl.value=String(S.level);
+  document.getElementById('profMax').textContent=startProfs(S.level);
+  document.getElementById('boonMax').textContent=startBoons(S.level);
+
+  BS_IDS.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value=(data.backstory&&data.backstory[id])||'';
+  });
+
+  renderStats();
+  renderSkills();
+  renderDomainSelects();
+  renderOrigins();
+  renderBG();
+  renderBoons();
+  renderInventory();
+  goTo(0);
+}
+function refreshCharSelect(){
+  const sel=document.getElementById('charSelect');
+  if(!sel) return;
+  const prev=sel.value;
+  const store=getCharStore();
+  const names=Object.keys(store).sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="">— My Characters —</option>'+
+    names.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">${n}</option>`).join('');
+  if(names.includes(prev)) sel.value=prev;
+}
+function onCharSelectChange(){ /* selection only takes effect via Load button */ }
+function saveCharacter(){
+  const nameEl=document.getElementById('charName');
+  S.name=nameEl?nameEl.value.trim():S.name.trim();
+  if(!S.name){
+    const entered=window.prompt('Name this character before saving:','');
+    if(entered===null) return;
+    S.name=entered.trim();
+    if(nameEl) nameEl.value=S.name;
+  }
+  if(!S.name){ charbarStatus('A character name is required to save.',true); return; }
+  const store=getCharStore();
+  if(store[S.name] && !window.confirm(`A character named "${S.name}" already exists. Overwrite it?`)) return;
+  store[S.name]=serializeState();
+  if(setCharStore(store)){
+    refreshCharSelect();
+    document.getElementById('charSelect').value=S.name;
+    charbarStatus(`Saved "${S.name}".`);
+  }
+}
+function loadSelectedCharacter(){
+  const sel=document.getElementById('charSelect');
+  const name=sel?sel.value:'';
+  if(!name){ charbarStatus('Pick a character from the list first.',true); return; }
+  const store=getCharStore();
+  const data=store[name];
+  if(!data){ charbarStatus('That character could not be found.',true); return; }
+  applyState(data);
+  charbarStatus(`Loaded "${name}".`);
+}
+function newCharacter(){
+  if(!window.confirm('Start a new character? Unsaved changes will be lost.')) return;
+  applyState({name:'',level:1,domain:'',secondaryDomain:'',origin:null,
+    stats:{phys:0,ment:0,pers:0},profs:[],background:null,boons:[],inventory:{},backstory:{}});
+  const sel=document.getElementById('charSelect');
+  if(sel) sel.value='';
+  charbarStatus('Started a new character.');
+}
+function deleteSelectedCharacter(){
+  const sel=document.getElementById('charSelect');
+  const name=sel?sel.value:'';
+  if(!name){ charbarStatus('Pick a character from the list first.',true); return; }
+  if(!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
+  const store=getCharStore();
+  delete store[name];
+  if(setCharStore(store)){
+    refreshCharSelect();
+    charbarStatus(`Deleted "${name}".`);
+  }
+}
+function exportCharacterJSON(){
+  if(!S.name){ charbarStatus('Name your character before exporting.',true); return; }
+  const data=serializeState();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  const fname=S.name.replace(/[^a-z0-9_-]/gi,'_').toLowerCase();
+  a.download=`${fname}_character.json`;
+  a.href=URL.createObjectURL(blob);
+  a.click();
+  URL.revokeObjectURL(a.href);
+  charbarStatus(`Exported "${S.name}".`);
+}
+function importCharacterJSON(file){
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      applyState(data);
+      if(data.name){
+        const store=getCharStore();
+        store[data.name]=data;
+        setCharStore(store);
+        refreshCharSelect();
+        document.getElementById('charSelect').value=data.name;
+      }
+      charbarStatus(`Imported "${data.name||'character'}".`);
+    }catch(e){
+      charbarStatus('Import failed — not a valid character file.',true);
+    }
+  };
+  reader.readAsText(file);
+  document.getElementById('importFile').value='';
+}
+
+// ─────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function(){
+  renderStats();
+  renderSkills();
+  renderBG();
+  document.getElementById('boonMax').textContent=startBoons(1);
+  document.getElementById('profMax').textContent=startProfs(1);
+  refreshCharSelect();
+});
+</script>
+</body>
+</html>
